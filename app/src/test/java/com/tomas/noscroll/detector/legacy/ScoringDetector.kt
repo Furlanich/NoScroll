@@ -1,5 +1,7 @@
 package com.tomas.noscroll.detector
 
+// Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+
 import java.text.Normalizer
 import java.util.Locale
 

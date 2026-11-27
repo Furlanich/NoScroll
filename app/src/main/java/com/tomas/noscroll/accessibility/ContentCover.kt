@@ -63,10 +63,10 @@ class ContentCover(
             isClickable = true
         }
 
-    /** Accessibility windows explicitly keep input focus in the target app.
-     * SurfaceControlViewHost.setView(view, width, height) creates a focusable
-     * TYPE_APPLICATION surface. API 34-36 do not expose its flags publicly.
-     * One bounded, non-focusable window per region still consumes touches there.
+    /**
+     * Cada región tiene su propia ventana táctil sin tomar el foco de la app.
+     * NOT_FOCUSABLE conserva el foco; NOT_TOUCH_MODAL deja pasar los toques externos.
+     * No sustituir este conjunto por una ventana transparente que ocupe toda la pantalla.
      */
     private fun createRegion(scope: OverlayScope, layer: OverlayLayer, rect: MaskRect): OverlayHandle {
         val display = service.getSystemService(DisplayManager::class.java).getDisplay(scope.displayId)
@@ -96,7 +96,8 @@ class ContentCover(
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
         PixelFormat.OPAQUE).apply {
         gravity = Gravity.TOP or Gravity.LEFT
-        x = rect.left; y = rect.top
+        x = rect.left
+        y = rect.top
         setTitle("NoScroll: contenido oculto")
         if (Build.VERSION.SDK_INT >= 30) setFitInsetsTypes(0)
         if (Build.VERSION.SDK_INT >= 28)

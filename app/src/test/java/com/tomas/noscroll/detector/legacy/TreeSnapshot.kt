@@ -1,5 +1,7 @@
 package com.tomas.noscroll.detector
 
+// Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+
 /** Datos inmutables: los detectores no retienen objetos del framework ni Context. */
 data class NodeSnapshot(
     val parent: Int,

@@ -4,11 +4,27 @@ Aplicación Android para reducir el consumo de Reels, Explorar y Shorts en las a
 
 Funciona sin cuentas, servidores, anuncios ni permiso de Internet. Requiere Android 8.0 o posterior y que el usuario habilite su servicio de Accesibilidad.
 
-## Documentación
+## Documentación para personas
 
 - [Instalación, configuración y uso](docs/USO.md).
 - [Funcionamiento interno y energía](docs/FUNCIONAMIENTO.md).
 - [Permisos, privacidad y tratamiento de diagnósticos](docs/PRIVACIDAD.md).
+- [Guía de desarrollo y mapa del código](docs/DESARROLLO.md).
+- [Etapas y alcance de la reescritura](docs/REESCRITURA.md).
+
+Para entender el proyecto, empezá por uso y funcionamiento; para modificarlo, seguí
+con desarrollo. Los comentarios del código explican las decisiones que no se ven
+en los nombres: hilos, cancelación, propiedad de nodos y límites de las cubiertas.
+
+## Contexto para asistentes de programación
+
+[AGENTS.md](AGENTS.md) contiene las instrucciones de trabajo y
+[CONTEXTO_LLM.md](docs/CONTEXTO_LLM.md) resume arquitectura, herramientas y límites.
+Ambos apuntan al código actual: no dependen de conversaciones privadas ni de
+registros de un dispositivo.
+
+Un encargo inicial puede ser: «Leé AGENTS.md y docs/CONTEXTO_LLM.md, ubicá los archivos
+relacionados con este cambio y conservá los contratos de privacidad y sesión».
 
 ## Alcance
 

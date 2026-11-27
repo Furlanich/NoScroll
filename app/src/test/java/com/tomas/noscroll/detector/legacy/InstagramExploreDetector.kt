@@ -1,5 +1,7 @@
 package com.tomas.noscroll.detector
 
+// Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+
 /** IDs y selección observados en Explorar de Instagram 445.0.0.45.83.
  * La lupa presente en la navegación no basta: debe estar seleccionada y el pager
  * principal debe contener el botón de búsqueda visible. El árbol del servicio

@@ -1,14 +1,7 @@
 package com.tomas.noscroll.detector
 
-data class MaskRect(val left: Int, val top: Int, val right: Int, val bottom: Int) {
-    val width get() = right - left
-    val height get() = bottom - top
-}
-data class HidingSettings(
-    val instagramReels: Boolean,
-    val instagramExplore: Boolean,
-    val youtubeShorts: Boolean,
-)
+// Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+
 data class MaskPlan(val regions: List<MaskRect> = emptyList(), val shield: MaskRect? = null)
 
 /** Sólo coordenadas de elementos identificados: no se tapa una franja fija.

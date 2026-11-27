@@ -1,5 +1,7 @@
 package com.tomas.noscroll.detector
 
+// Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+
 data class DetectionResult(
     val detector: String,
     val score: Int,

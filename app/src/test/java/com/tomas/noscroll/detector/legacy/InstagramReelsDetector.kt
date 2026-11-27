@@ -1,5 +1,7 @@
 package com.tomas.noscroll.detector
 
+// Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+
 class InstagramReelsDetector : ScoringDetector() {
     override val packageName = "com.instagram.android"
     override val playerIds = setOf(

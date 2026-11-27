@@ -7,9 +7,12 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.tomas.noscroll.detector.HidingSettings
 import com.tomas.noscroll.detector.MaskRect
 
+/** Frontera entre objetos de Android y el lector de estructuras conocidas. */
 object StructuralReader {
-    /** root remains owned by the caller. Every queried or child node is released
-     * by TargetedReader before returning; observations hold metadata only. */
+    /**
+     * La raíz es prestada: el llamador la libera. TargetedReader libera sus búsquedas
+     * e hijos antes de volver; la observación resultante sólo contiene metadatos.
+     */
     fun read(root: AccessibilityNodeInfo, settings: HidingSettings,
              shouldContinue: () -> Boolean = { true }): ProtectionObservation {
         return TargetedReader(SystemClock::elapsedRealtime).read(AndroidNode(root), settings, shouldContinue)
@@ -41,11 +44,11 @@ object StructuralReader {
         override fun findByViewId(fullId: String): List<StructuralNode> =
             node.findAccessibilityNodeInfosByViewId(fullId).map(::AndroidNode)
         override fun controlToken(navigation: Boolean): ControlToken? {
-            // Only known navigation cells or geometrically constrained action
-            // controls of an already identified player call this boundary.
+            // Sólo celdas conocidas o controles acotados de un reproductor llegan
+            // aquí. No devolver las etiquetas: convertirlas enseguida a categorías.
             return ControlLabels.classify(node.contentDescription, navigation)
                 ?: ControlLabels.classify(node.text, navigation)
         }
-        override fun release() = AccessibilityTreeReader.release(node)
+        override fun release() = AccessibilityNodes.release(node)
     }
 }

@@ -3,8 +3,10 @@ package com.tomas.noscroll.accessibility
 import java.text.Normalizer
 import java.util.Locale
 
-/** Called only at permitted navigation/control nodes. Raw labels are never
- * returned, logged or retained by the observation or its adapters. */
+/**
+ * Clasifica etiquetas de controles permitidos, en español o inglés.
+ * El texto se limita antes de normalizarlo y nunca se devuelve, registra o conserva.
+ */
 internal object ControlLabels {
     fun classify(raw: CharSequence?, navigation: Boolean): ControlToken? {
         if (raw.isNullOrBlank()) return null
@@ -14,6 +16,7 @@ internal object ControlLabels {
         fun starts(label: String): Boolean = value == label || value.startsWith("$label,") ||
             value.startsWith("$label.") || value.startsWith("$label:") ||
             (value.startsWith("$label ") && value.drop(label.length + 1).firstOrNull()?.isDigit() == true)
+        // Dislike se resuelve primero para que "no me gusta" no cuente como Like.
         return when {
             starts("dislike") || starts("no me gusta") -> ControlToken.DISLIKE
             starts("like") || starts("me gusta") || starts("poner me gusta en este video") -> ControlToken.LIKE
