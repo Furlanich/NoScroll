@@ -28,6 +28,20 @@ class ContentDetectorTest {
         }, complete)
     }
 
+    @Test fun specificMediaComponentInNormalFeedDoesNotBlock() {
+        val pkg = instagram.packageName
+        val nodes = listOf(node(pkg, depth = 0), node(pkg, "clips_media_component"),
+            node(pkg, "like_button", depth = 2), node(pkg, "comment_button", depth = 2))
+        assertFalse(instagram.detect(TreeSnapshot(nodes, true)).blocked)
+    }
+    @Test fun mediaContextOutsidePlayerDoesNotContribute() {
+        val pkg = instagram.packageName
+        val nodes = listOf(node(pkg, depth = 0), node(pkg, "clips_media_component"),
+            node(pkg, "clips_viewer_view_pager"), node(pkg, "like_button", depth = 2),
+            node(pkg, "comment_button", depth = 2), node(pkg, "direct_share_button", depth = 2))
+        val result = instagram.detect(TreeSnapshot(nodes, true))
+        assertFalse(result.blocked); assertEquals(8, result.score)
+    }
     @Test fun reelsNavigationAloneIsAllowed() {
         assertFalse(instagram.detect(tree(instagram, listOf("Reels"))).blocked)
     }

@@ -1,0 +1,84 @@
+package com.tomas.noscroll.accessibility
+
+import com.tomas.noscroll.detector.MaskRect
+
+/** Todas las coordenadas son de pantalla; el scope conserva la ventana de origen. */
+data class OverlayScope(
+    val pkg: String,
+    val windowId: Int,
+    val displayId: Int,
+    val bounds: MaskRect,
+    val orientation: Int,
+)
+
+internal fun MaskRect.inside(bounds: MaskRect): Boolean =
+    width > 0 && height > 0 && bounds.width > 0 && bounds.height > 0 &&
+        left >= bounds.left && top >= bounds.top && right <= bounds.right && bottom <= bounds.bottom
+
+internal enum class OverlayLayer(val z: Int) { CARDS(10), NAVIGATION(20), PLAYER(30) }
+
+/** Un recurso por región: nunca hay una superficie táctil transparente de pantalla completa. */
+internal interface OverlayHandle {
+    fun move(rect: MaskRect)
+    fun release()
+}
+
+/** Propiedad y reconciliación independientes de Android, usadas por las ventanas de accesibilidad.
+ * No tiene reloj: sólo una observación del servicio puede reemplazar o retirar regiones. */
+internal class OverlayRegions(
+    private val create: (OverlayScope, OverlayLayer, MaskRect) -> OverlayHandle,
+    private val onFailure: (String) -> Unit,
+    private val onNavigationChanged: (Int) -> Unit = {},
+) {
+    private data class Region(val handle: OverlayHandle, var rect: MaskRect)
+    private val layers = OverlayLayer.entries.associateWith { linkedMapOf<String, Region>() }
+    private var scope: OverlayScope? = null
+
+    fun count(layer: OverlayLayer) = layers.getValue(layer).size
+
+    fun show(layer: OverlayLayer, current: OverlayScope, requested: Map<String, MaskRect>) {
+        if (current != scope) {
+            clear()
+            scope = current
+        }
+        val regions = layers.getValue(layer)
+        val desired = requested.filterValues { it.inside(current.bounds) }
+        if (desired.size != requested.size) onFailure("INVALID_REGION_GEOMETRY")
+        var changed = false
+        for ((id, rect) in desired) {
+            val old = regions[id]
+            if (old?.rect == rect) continue
+            try {
+                if (old == null) regions[id] = Region(create(current, layer, rect), rect)
+                else { old.handle.move(rect); old.rect = rect }
+                changed = true
+            } catch (e: RuntimeException) {
+                regions.remove(id)?.let { release(it.handle) }
+                onFailure(e.javaClass.simpleName)
+                changed = true
+            }
+        }
+        for (id in regions.keys.filter { it !in desired }) {
+            regions.remove(id)?.let { release(it.handle) }
+            changed = true
+        }
+        if (layer == OverlayLayer.NAVIGATION && changed) onNavigationChanged(regions.size)
+    }
+
+    fun clear(layer: OverlayLayer) {
+        val regions = layers.getValue(layer)
+        val changed = regions.isNotEmpty()
+        regions.values.forEach { release(it.handle) }
+        regions.clear()
+        if (layer == OverlayLayer.NAVIGATION && changed) onNavigationChanged(0)
+    }
+
+    fun clear() {
+        OverlayLayer.entries.forEach(::clear)
+        scope = null
+    }
+
+    private fun release(handle: OverlayHandle) {
+        try { handle.release() } catch (e: RuntimeException) { onFailure(e.javaClass.simpleName) }
+    }
+}

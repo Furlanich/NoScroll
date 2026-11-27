@@ -10,8 +10,8 @@ android {
         applicationId = "com.tomas.noscroll"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 7
+        versionName = "1.3.1"
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {

@@ -4,3 +4,13 @@
 .idea/
 local.properties
 **/build/
+
+# Material de diagnóstico del dispositivo: mantener fuera del repositorio.
+/diagnosticos/
+/capturas/
+/grabaciones/
+/registros-pruebas/
+/pruebas-dispositivo/
+*.log
+**/window_dump.xml
+**/noscroll-*.mp4

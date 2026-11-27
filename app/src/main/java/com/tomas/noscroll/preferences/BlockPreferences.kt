@@ -1,9 +1,13 @@
 package com.tomas.noscroll.preferences
 
 import android.content.Context
+import android.content.SharedPreferences
 
 class BlockPreferences(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("blocking", Context.MODE_PRIVATE)
+    var hideContent: Boolean
+        get() = prefs.getBoolean("hide_content", true)
+        set(value) { prefs.edit().putBoolean("hide_content", value).apply() }
     var instagramExplore: Boolean
         get() = prefs.getBoolean("instagram_explore", true)
         set(value) { prefs.edit().putBoolean("instagram_explore", value).apply() }
@@ -19,4 +23,10 @@ class BlockPreferences(context: Context) {
         "com.google.android.youtube" -> youtubeShorts
         else -> false
     }
+
+    val anyBlockEnabled get() = instagramReels || instagramExplore || youtubeShorts
+    fun observe(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    fun remove(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
 }

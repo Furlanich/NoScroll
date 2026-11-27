@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">NoScroll</string>
-    <string name="accessibility_description">Detecta los reproductores de Instagram Reels y YouTube Shorts y pulsa Atrás para salir. Analiza la interfaz localmente; no transmite ni guarda su contenido. La versión DEBUG permite diagnóstico en Logcat.</string>
+    <string name="accessibility_description">Detecta Reels, Shorts y Explorar y pulsa Atrás para salir. Puede cubrir accesos y contenido identificados. Recibe avisos de cambios de ventana del sistema. Activa sus revisiones sólo dentro de Instagram o YouTube y las detiene al salir o apagar la pantalla. Todo se procesa en el dispositivo. El diagnóstico DEBUG registra sólo metadatos de funcionamiento, sin textos de pantalla.</string>
+    <string name="cover_title">Contenido oculto</string>
+    <string name="cover_message">Vuelve a lo que elegiste hacer.</string>
+    <string name="cover_back">Volver</string>
 </resources>

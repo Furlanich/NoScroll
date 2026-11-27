@@ -7,7 +7,7 @@ class InstagramExploreDetectorTest {
     private val detector = InstagramExploreDetector()
     private val pkg = detector.packageName
 
-    // Estructura relevante del árbol capturado en Explorar, sin contenido personal.
+    // Escenario estructural de navegación; no contiene texto ni contenido de cuentas.
     private fun node(id: String, parent: Int, depth: Int, top: Int, bottom: Int,
                      selected: Boolean = false, actionable: Boolean = false) = NodeSnapshot(
         parent, depth, pkg, "android.widget.FrameLayout", "$pkg:id/$id", "", "",
