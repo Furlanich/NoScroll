@@ -10,6 +10,12 @@ Esta primera pasada reorganiza la base existente. No añade bloqueos, permisos,
 dependencias ni una promesa de compatibilidad. Las etapas son separables para revisar
 sus diferencias, aunque se entregan juntas en el árbol de trabajo.
 
+## Estado de las cuatro etapas
+
+Las cuatro etapas siguientes tienen una primera implementación terminada. Retomar
+la reescritura significa revisar y aclarar esa base, no volver a empezar desde cero.
+La validación funcional en dispositivos continúa siendo un trabajo separado.
+
 ## Etapa 1 — Responsabilidades del servicio
 
 - Extraer selección de ventana a `ForegroundWindowReader`.
@@ -44,6 +50,19 @@ sus diferencias, aunque se entregan juntas en el árbol de trabajo.
   heurísticas y acciones; evitar repetir cada asignación en lenguaje natural.
 
 ## Comprobación y siguientes cambios
+
+### Segunda revisión de legibilidad
+
+Se aclararon los nombres y transiciones de `EntryRetry`, `InspectionLoop`,
+`BlockCooldown`, `BlockAttempts` y `PlayerCoverState`. Los comentarios explican
+plazos absolutos, conservación de la separación entre acciones y condiciones para
+retener un escudo. También se expandieron instrucciones comprimidas de creación,
+movimiento y retirada de ventanas en `ContentCover` y `OverlayRegions`.
+
+Esta revisión conserva los plazos, límites, condiciones de retención e interfaces
+que utiliza el servicio. No incorpora reglas nuevas de detección.
+
+### Alcance de la comprobación
 
 La compilación de Kotlin en debug y release terminó correctamente con JDK 21. La
 revisión del diff no detectó errores de espacios. Este resumen no incluye salidas

@@ -38,6 +38,7 @@ internal class OverlayRegions(
 
     fun show(layer: OverlayLayer, current: OverlayScope, requested: Map<String, MaskRect>) {
         if (current != scope) {
+            // Una región nunca se reutiliza en otra ventana, pantalla u orientación.
             clear()
             scope = current
         }
@@ -49,8 +50,14 @@ internal class OverlayRegions(
             val old = regions[id]
             if (old?.rect == rect) continue
             try {
-                if (old == null) regions[id] = Region(create(current, layer, rect), rect)
-                else { old.handle.move(rect); old.rect = rect }
+                if (old == null) {
+                    regions[id] = Region(create(current, layer, rect), rect)
+                } else {
+                    // Mover la misma ventana evita desmontarla y crear un hueco
+                    // táctil cada vez que cambia ligeramente su geometría.
+                    old.handle.move(rect)
+                    old.rect = rect
+                }
                 changed = true
             } catch (e: RuntimeException) {
                 regions.remove(id)?.let { release(it.handle) }
@@ -58,6 +65,7 @@ internal class OverlayRegions(
                 changed = true
             }
         }
+        // La lista es una copia: retirar regiones no modifica el iterador del mapa.
         for (id in regions.keys.filter { it !in desired }) {
             regions.remove(id)?.let { release(it.handle) }
             changed = true
@@ -79,6 +87,10 @@ internal class OverlayRegions(
     }
 
     private fun release(handle: OverlayHandle) {
-        try { handle.release() } catch (e: RuntimeException) { onFailure(e.javaClass.simpleName) }
+        try {
+            handle.release()
+        } catch (e: RuntimeException) {
+            onFailure(e.javaClass.simpleName)
+        }
     }
 }

@@ -44,13 +44,19 @@ class ContentCover(
     fun hideCards() = clear(OverlayLayer.CARDS)
     fun hidePlayer() = clear(OverlayLayer.PLAYER)
     fun hideNavigation() = clear(OverlayLayer.NAVIGATION)
-    fun hide() { requireMain(); regions.clear() }
+    fun hide() {
+        requireMain()
+        regions.clear()
+    }
 
     private fun show(layer: OverlayLayer, scope: OverlayScope, requested: Map<String, MaskRect>) {
         requireMain()
         regions.show(layer, scope, requested)
     }
-    private fun clear(layer: OverlayLayer) { requireMain(); regions.clear(layer) }
+    private fun clear(layer: OverlayLayer) {
+        requireMain()
+        regions.clear(layer)
+    }
     private fun requireMain() = check(Looper.myLooper() == Looper.getMainLooper())
 
 
@@ -82,19 +88,28 @@ class ContentCover(
         manager.addView(view, regionParams(rect))
         return object : OverlayHandle {
             private var released = false
-            override fun move(rect: MaskRect) { manager.updateViewLayout(view, regionParams(rect)) }
+            override fun move(rect: MaskRect) {
+                manager.updateViewLayout(view, regionParams(rect))
+            }
+
             override fun release() {
-                if (!released) { released = true; manager.removeViewImmediate(view) }
+                if (!released) {
+                    released = true
+                    manager.removeViewImmediate(view)
+                }
             }
         }
     }
 
     @SuppressLint("RtlHardcoded")
-    private fun regionParams(rect: MaskRect) = WindowManager.LayoutParams(rect.width, rect.height,
+    private fun regionParams(rect: MaskRect) = WindowManager.LayoutParams(
+        rect.width,
+        rect.height,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-        PixelFormat.OPAQUE).apply {
+        PixelFormat.OPAQUE,
+    ).apply {
         gravity = Gravity.TOP or Gravity.LEFT
         x = rect.left
         y = rect.top
@@ -111,13 +126,21 @@ class ContentCover(
         setBackgroundColor(Color.rgb(24, 25, 27))
         isClickable = true
         addView(TextView(context).apply {
-            setText(R.string.cover_title); textSize = 22f
-            setTextColor(Color.rgb(220, 220, 220)); gravity = Gravity.CENTER
+            setText(R.string.cover_title)
+            textSize = 22f
+            setTextColor(Color.rgb(220, 220, 220))
+            gravity = Gravity.CENTER
         })
         addView(TextView(context).apply {
-            setText(R.string.cover_message); textSize = 16f
-            setTextColor(Color.rgb(165, 165, 165)); setPadding(0, 24, 0, 40); gravity = Gravity.CENTER
+            setText(R.string.cover_message)
+            textSize = 16f
+            setTextColor(Color.rgb(165, 165, 165))
+            setPadding(0, 24, 0, 40)
+            gravity = Gravity.CENTER
         })
-        addView(Button(context).apply { setText(R.string.cover_back); setOnClickListener { onBack() } })
+        addView(Button(context).apply {
+            setText(R.string.cover_back)
+            setOnClickListener { onBack() }
+        })
     }
 }

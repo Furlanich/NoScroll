@@ -4,6 +4,7 @@ package com.tomas.noscroll.accessibility
  * global al cambiar de aplicación. Un estado incompleto no confirma una salida. */
 class BlockAttempts(private val maximum: Int = 3) {
     private val cooldown = BlockCooldown()
+
     var screen: String? = null
         private set
     var count = 0
@@ -11,18 +12,28 @@ class BlockAttempts(private val maximum: Int = 3) {
     var awaitingExit = false
         private set
 
+    /** Cambiar de superficie reinicia el contador, pero conserva la separación global. */
     fun select(screen: String?) {
         if (this.screen == screen) return
         this.screen = screen
         count = 0
         awaitingExit = false
     }
-    fun remainingMs(now: Long) = cooldown.remainingMs(now)
-    fun canAttempt(now: Long) = screen != null && count < maximum && cooldown.isReady(now)
+
+    fun remainingMs(now: Long): Long = cooldown.remainingMs(now)
+
+    fun canAttempt(now: Long): Boolean =
+        screen != null && count < maximum && cooldown.isReady(now)
+
+    /** Registra la petición; una observación posterior debe confirmar la salida. */
     fun mark(now: Long) {
         count++
         awaitingExit = true
         cooldown.markAttempt(now)
     }
-    fun allowManualRetry() { count = 0 }
+
+    /** El botón manual renueva intentos, sin permitir peticiones demasiado seguidas. */
+    fun allowManualRetry() {
+        count = 0
+    }
 }

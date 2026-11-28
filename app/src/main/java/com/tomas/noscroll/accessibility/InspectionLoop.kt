@@ -10,21 +10,25 @@ class InspectionLoop(
 ) {
     @Volatile private var running = false
     private var revision = 0L
-    @Volatile private var due: Long? = null
+    @Volatile private var scheduledAt: Long? = null
     val isRunning get() = running
-    val hasPendingTask get() = due != null
-    private var reason = "CONNECTED"
+    val hasPendingTask get() = scheduledAt != null
+    private var scheduledReason = "CONNECTED"
+
     private val task = object : Runnable {
         override fun run() {
-            due = null
+            scheduledAt = null
             if (!running) return
             val startedRevision = revision
-            val next = inspect(reason)
+            val nextDelay = inspect(scheduledReason)
             // Una revisión puede cambiar de sesión y reiniciar este mismo bucle.
             // La ejecución anterior no debe cancelar ni reprogramar la nueva.
             if (revision != startedRevision) return
-            if (next == null) { stop(); return }
-            if (running) request("WATCHDOG", next)
+            if (nextDelay == null) {
+                stop()
+                return
+            }
+            if (running) request("WATCHDOG", nextDelay)
         }
     }
 
@@ -35,20 +39,22 @@ class InspectionLoop(
         request("CONNECTED", 0)
     }
 
+    /** Conserva la cita más cercana: un flujo de eventos no posterga el respaldo. */
     fun request(reason: String, delayMs: Long = 120) {
         if (!running) return
-        val next = now() + delayMs.coerceAtLeast(0)
-        if (due?.let { it <= next } == true) return
+        val delay = delayMs.coerceAtLeast(0)
+        val requestedAt = now() + delay
+        if (scheduledAt?.let { it <= requestedAt } == true) return
         cancel(task)
-        this.reason = reason
-        due = next
-        post(task, delayMs.coerceAtLeast(0))
+        scheduledReason = reason
+        scheduledAt = requestedAt
+        post(task, delay)
     }
 
     fun stop() {
         revision++
         running = false
-        due = null
+        scheduledAt = null
         cancel(task)
     }
 }

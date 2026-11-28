@@ -67,6 +67,21 @@ Tres revisiones evitan actuar con información vieja:
 operaciones compuestas. No mover mutaciones entre hilos sin revisar su propietario.
 Los estados de cubiertas pertenecen al principal; los intentos pertenecen al lector.
 
+## Leer los pequeños algoritmos de estado
+
+| Clase | Estado que conserva | Decisión importante |
+| --- | --- | --- |
+| `EntryRetry` | Candidato, instante inicial e índice del siguiente plazo | Los plazos se cuentan desde la entrada original. Repetir el mismo candidato no renueva intentos. |
+| `InspectionLoop` | Si está activo, revisión y próxima ejecución | Conserva la cita más cercana. Una lectura antigua no reprograma una sesión nueva. |
+| `BlockCooldown` | Instante del último intento | Recibe tiempos monotónicos del llamador; no consulta la hora civil. |
+| `BlockAttempts` | Superficie, intentos y salida pendiente | Cambiar de superficie reinicia el contador, conservando la separación temporal. El reintento manual también la conserva. |
+| `PlayerCoverState` | Alcance, tipo y rectángulo confirmados | Una lectura incompleta sólo retiene el escudo si esos datos siguen coincidiendo. Esa retención no autoriza Atrás. |
+
+En `OverlayRegions`, una región sin cambios conserva su ventana. Si sólo cambia el
+rectángulo, se mueve esa ventana; al cambiar el alcance completo se descartan todas
+las anteriores. Mantener separados esos casos permite revisar qué recursos se crean,
+cuáles se reutilizan y cuáles se liberan.
+
 ## Propiedad de nodos y datos
 
 Quien obtiene una raíz de `ForegroundWindowReader.read()` debe liberarla en `finally`.

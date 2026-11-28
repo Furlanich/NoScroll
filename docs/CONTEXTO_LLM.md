@@ -50,6 +50,10 @@ paquete `detector` se trasladó a `src/test/.../detector/legacy/`: no es el moto
 - Atrás: hasta tres intentos, separación de 1.200 ms, comprobación posterior a 200 ms
   y antigüedad máxima de 500 ms para la validación preparada. El botón manual permite
   reintentar, sin saltarse la separación ni las comprobaciones estructurales.
+- `EntryRetry` calcula plazos absolutos desde la entrada inicial; su índice consume
+  cada plazo aunque el callback llegue tarde. No convertirlos en esperas acumuladas.
+- Cambiar de superficie en `BlockAttempts` o habilitar el reintento manual no reinicia
+  `BlockCooldown`. Conservar esa separación al reorganizar los estados.
 - Validar paquete, ventana y `generation` antes de aplicar resultados. Para acciones,
   comprobar también `interactionRevision` y pertenencia a `sessionRevision`.
 - Liberar nodos en `finally`. La raíz es prestada; búsquedas e hijos son temporales.

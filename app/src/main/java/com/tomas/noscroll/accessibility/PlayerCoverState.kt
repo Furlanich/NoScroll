@@ -5,17 +5,31 @@ import com.tomas.noscroll.detector.MaskRect
 /** Un reproductor ya confirmado conserva escudo si su contenedor sigue visible
  * con igual geometría aunque falten controles. Esto nunca autoriza Atrás. */
 class PlayerCoverState {
-    private var scope: OverlayScope? = null
-    private var kind: String? = null
-    private var rect: MaskRect? = null
+    private var confirmedScope: OverlayScope? = null
+    private var confirmedKind: String? = null
+    private var confirmedRect: MaskRect? = null
+
     fun observe(current: OverlayScope, player: PlayerObservation): MaskRect? {
         if (player.verified && player.kind != null && player.rect != null) {
-            scope = current; kind = player.kind; rect = player.rect
-            return rect
+            confirmedScope = current
+            confirmedKind = player.kind
+            confirmedRect = player.rect
+            return confirmedRect
         }
-        if (!player.verified && scope == current && kind != null && player.kind == kind && player.rect == rect)
-            return rect
-        clear(); return null
+
+        // Una lectura incompleta sólo conserva el escudo si todavía describe
+        // exactamente el contenedor confirmado. No se adivina una posición nueva.
+        val canRetain = !player.verified && confirmedScope == current &&
+            confirmedKind != null && player.kind == confirmedKind && player.rect == confirmedRect
+        if (canRetain) return confirmedRect
+
+        clear()
+        return null
     }
-    fun clear() { scope = null; kind = null; rect = null }
+
+    fun clear() {
+        confirmedScope = null
+        confirmedKind = null
+        confirmedRect = null
+    }
 }
