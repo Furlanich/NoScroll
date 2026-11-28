@@ -6,6 +6,10 @@ import com.tomas.noscroll.preferences.BlockPreferences
  * Mantiene las cubiertas y publica su estado para la pantalla de NoScroll.
  * Sólo se usa desde el hilo principal. El servicio valida la sesión antes de llamarlo;
  * esta clase no consulta Android ni decide cuándo ejecutar Atrás.
+ *
+ * EN: Maintains overlays and publishes their state for the NoScroll screen. Used only on the main
+ * thread. The service validates the session before calling it; this class neither queries Android
+ * nor decides when to execute Back.
  */
 internal class ProtectionPresenter(
     private val cover: ContentCover,
@@ -59,6 +63,8 @@ internal class ProtectionPresenter(
 
         // Una región recordada puede seguir tapada, pero no se anuncia como una
         // identificación nueva. La interfaz debe distinguir retención y confirmación.
+        // EN: A remembered region may remain covered, but is not reported as a new identification.
+        // The UI must distinguish retention from confirmation.
         val navigationStatus = capability(
             observedNavigation.verified && !retainedNavigation,
             observedNavigation.regions.isNotEmpty(),

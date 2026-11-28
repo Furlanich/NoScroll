@@ -1,11 +1,17 @@
 package com.tomas.noscroll.detector
 
 // Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+// EN: Reference implementation of the previous engine for synthetic tests; not included in the APK.
 
 data class MaskPlan(val regions: List<MaskRect> = emptyList(), val shield: MaskRect? = null)
 
-/** Sólo coordenadas de elementos identificados: no se tapa una franja fija.
- * Un árbol incompleto nunca crea ni conserva una cubierta. */
+/**
+ * Sólo coordenadas de elementos identificados: no se tapa una franja fija.
+ * Un árbol incompleto nunca crea ni conserva una cubierta.
+ *
+ * EN: Only coordinates of identified elements: no fixed strip is covered. An incomplete tree never
+ * creates or retains an overlay.
+ */
 object HidingPlanner {
     private const val INSTAGRAM = "com.instagram.android"
     private const val YOUTUBE = "com.google.android.youtube"
@@ -32,11 +38,14 @@ object HidingPlanner {
                 if (includeNavigation && bottomTab && ((settings.instagramReels && id == "clips_tab") ||
                         (settings.instagramExplore && id == "search_tab"))) regions += r
                 // Sólo estantes específicos que además expongan el encabezado Reels.
+                // EN: Only dedicated shelves that also expose the Reels heading.
                 if (settings.instagramReels && id in setOf("clips_tray_container", "clips_netego_container") &&
                     tree.visibleSubtree(index).any { it.text.equals("Reels", true) }) regions += r
             } else if (settings.youtubeShorts) {
                 if (includeNavigation && bottomTab && (node.text.equals("Shorts", true) || node.description.equals("Shorts", true))) {
                     // Cubrir la celda completa (icono y texto), no sólo su etiqueta.
+                    // EN: Cover the whole cell, including icon and text, rather than just its
+                    // label.
                     val tab = navigationTab(tree, index)?.let(::rect)
                     if (tab != null && tab.top >= root.top + root.height * 0.70 &&
                         tab.height <= root.height * 0.18 && tab.width <= root.width * 0.36) regions += tab

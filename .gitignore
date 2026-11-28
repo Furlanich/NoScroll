@@ -6,6 +6,7 @@ local.properties
 **/build/
 
 # Material de diagnóstico del dispositivo: mantener fuera del repositorio.
+# EN: Keep device diagnostic materials outside the repository.
 /diagnosticos/
 /capturas/
 /grabaciones/

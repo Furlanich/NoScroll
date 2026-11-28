@@ -33,6 +33,11 @@ import java.util.concurrent.atomic.AtomicInteger
  * consultas estructurales, los reintentos de entrada y el seguimiento de Atrás.
  * Sólo la validación final de ventana y performGlobalAction vuelven al principal.
  * Ver docs/DESARROLLO.md antes de cambiar esta frontera entre hilos.
+ *
+ * EN: Android entry point and coordinator for a protection session. The main thread receives events
+ * and manages windows. NoScrollReader performs structural queries, entry retries and Back tracking.
+ * Only the final window validation and performGlobalAction return to the main thread. See
+ * docs/en/DEVELOPMENT.md before changing this thread boundary.
  */
 class NoScrollAccessibilityService : AccessibilityService() {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -45,18 +50,24 @@ class NoScrollAccessibilityService : AccessibilityService() {
     private lateinit var keyguard: KeyguardManager
     // generation invalida lecturas; interactionRevision invalida acciones tras un toque;
     // sessionRevision distingue salir y volver incluso a la misma ventana de Android.
+    // EN: generation invalidates reads; interactionRevision invalidates actions after a touch;
+    // sessionRevision distinguishes leaving and returning even to the same Android window.
     private val generation = AtomicInteger()
     private val interactionRevision = AtomicInteger()
     private val sessionRevision = AtomicInteger()
     private lateinit var entryRetries: EntryRetryScheduler // Sólo readerHandler.
+    // EN: readerHandler only.
     private val backAttempts = BlockAttempts() // Sólo readerHandler.
+    // EN: readerHandler only.
     private lateinit var presentation: ProtectionPresenter // Sólo mainHandler.
+    // EN: mainHandler only.
     private val foregroundReader = ForegroundWindowReader(this)
     private val logger = ServiceLogger()
     @Volatile private var connected = false
     @Volatile private var screen: TargetWindow? = null
     @Volatile private var lastEventAt = 0L
     // Contadores de diagnóstico; nunca incluyen contenido de la pantalla.
+    // EN: Diagnostic counters; they never contain screen content.
     @Volatile private var inspections = 0L
     @Volatile private var queries = 0L
     @Volatile private var foregroundChecks = 0L
@@ -71,6 +82,7 @@ class NoScrollAccessibilityService : AccessibilityService() {
     @Volatile private var entryPending = false
     @Volatile private var actionInFlight = false
     private var lastValidReadAt = 0L // Sólo readerHandler.
+    // EN: readerHandler only.
 
     private data class TargetWindow(val packageName: String, val windowId: Int) {
         val key get() = "$packageName|$windowId"
@@ -184,6 +196,8 @@ class NoScrollAccessibilityService : AccessibilityService() {
         serviceInfo = serviceInfo.apply {
             // Necesitamos avisos de otras apps para detectar la salida. Sólo consultamos
             // metadatos de ventana antes de comprobar el paquete objetivo.
+            // EN: Notifications from other apps are needed to detect an exit. Only window metadata
+            // is queried before checking the target package.
             packageNames = null
             flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
                 AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
@@ -204,6 +218,8 @@ class NoScrollAccessibilityService : AccessibilityService() {
             windowEvents++
             // WINDOWS_CHANGED también lo originan nuestras cubiertas: no debe
             // invalidar una lectura por el solo hecho de adjuntar una superficie.
+            // EN: Our overlays also generate WINDOWS_CHANGED: attaching a surface alone must not
+            // invalidate a read.
             if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) generation.incrementAndGet()
             readerHandler.post { refreshSession("WINDOW", hint) }
             return
@@ -217,18 +233,28 @@ class NoScrollAccessibilityService : AccessibilityService() {
             generation.incrementAndGet()
             // Las tarjetas se mueven dentro de la ventana. Su invalidación no
             // afecta la barra ni el escudo del reproductor.
+            // EN: Cards move within the window. Invalidating them does not affect the navigation
+            // bar or the player shield.
             covers.hideCards()
         }
         readerHandler.post { if (screen == current) inspectionLoop.request("EVENT", EVENT_DELAY_MS) }
     }
 
-    /** Obtiene la raíz; el llamador siempre la libera en un finally. */
+    /**
+     * Obtiene la raíz; el llamador siempre la libera en un finally.
+     *
+     * EN: Obtains the root; the caller always releases it in a finally block.
+     */
     private fun readForegroundWindow(): ForegroundWindow {
         synchronized(this) { foregroundChecks++ }
         return foregroundReader.read()
     }
 
-    /** Resuelve entrada, permanencia o salida a partir de la ventana actual. Sólo lector. */
+    /**
+     * Resuelve entrada, permanencia o salida a partir de la ventana actual. Sólo lector.
+     *
+     * EN: Resolves entry, continued activity or exit from the current window. Reader thread only.
+     */
     private fun refreshSession(trigger: String, hint: Hint? = null) {
         if (!connected) return
         lastRefresh = trigger
@@ -331,7 +357,11 @@ class NoScrollAccessibilityService : AccessibilityService() {
         mainHandler.post { if (screen == null && generation.get() == token) ServiceHealth.publish(status) }
     }
 
-    /** Una pasada acotada. El retorno es la espera del respaldo; null detiene el bucle. */
+    /**
+     * Una pasada acotada. El retorno es la espera del respaldo; null detiene el bucle.
+     *
+     * EN: One bounded inspection. The return value is the backup delay; null stops the loop.
+     */
     private fun inspect(trigger: String): Long? {
         val expected = screen ?: return null
         if (!canUseScreen() || !shouldMonitor(expected.packageName)) {
@@ -401,6 +431,7 @@ class NoScrollAccessibilityService : AccessibilityService() {
             reason = reason, action = "WAITING", monitoring = true, phase = ProtectionPhase.DEGRADED)
         mainHandler.post {
             if (!isCurrentSession(expected, token)) return@post // Tampoco un clear antiguo puede tocar otra sesión.
+            // EN: An old clear operation must not affect another session either.
             presentation.clear()
             ServiceHealth.publish(status)
         }
@@ -415,6 +446,7 @@ class NoScrollAccessibilityService : AccessibilityService() {
         val lastValid = lastValidReadAt
         mainHandler.post {
             // El resultado pudo quedar encolado mientras el usuario cambiaba de app.
+            // EN: The result may have been queued while the user switched apps.
             if (!isCurrentSession(expected, token)) return@post
             val scope = OverlayScope(
                 expected.packageName,
@@ -437,6 +469,9 @@ class NoScrollAccessibilityService : AccessibilityService() {
     /**
      * Confirma la superficie en el lector y revalida ventana, antigüedad e interacción
      * en el principal. Que Android acepte Atrás no demuestra que se haya salido.
+     *
+     * EN: Confirms the surface on the reader thread, then revalidates the window, age and
+     * interaction on the main thread. Android accepting Back does not prove an exit.
      */
     private fun requestBack(expected: TargetWindow, token: Int, kind: String) {
         if (actionInFlight || !isCurrentSession(expected, token)) return
@@ -511,7 +546,11 @@ class NoScrollAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
-    /** Diagnóstico operativo. Su alcance en release está documentado como pendiente. */
+    /**
+     * Diagnóstico operativo. Su alcance en release está documentado como pendiente.
+     *
+     * EN: Operational diagnostics. Their scope in release builds is documented as pending work.
+     */
     override fun dump(fd: FileDescriptor, writer: PrintWriter, args: Array<out String>) {
         val current = screen
         val health = ServiceHealth.current

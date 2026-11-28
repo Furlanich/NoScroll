@@ -8,6 +8,7 @@ class InstagramExploreDetectorTest {
     private val pkg = detector.packageName
 
     // Escenario estructural de navegación; no contiene texto ni contenido de cuentas.
+    // EN: Structural navigation scenario; contains no account text or content.
     private fun node(id: String, parent: Int, depth: Int, top: Int, bottom: Int,
                      selected: Boolean = false, actionable: Boolean = false) = NodeSnapshot(
         parent, depth, pkg, "android.widget.FrameLayout", "$pkg:id/$id", "", "",

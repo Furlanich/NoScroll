@@ -7,6 +7,10 @@ import android.content.SharedPreferences
  * Único almacenamiento persistente de la app: cuatro preferencias de configuración.
  * Las claves forman parte de la compatibilidad de actualizaciones; no renombrar
  * sin migración. No se guarda actividad del usuario ni estado de las ventanas.
+ *
+ * EN: The app's only persistent storage: four configuration preferences. Keys are part of update
+ * compatibility; do not rename them without a migration. No user activity or window state is
+ * stored.
  */
 class BlockPreferences(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("blocking", Context.MODE_PRIVATE)

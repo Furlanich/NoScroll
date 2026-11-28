@@ -1,5 +1,7 @@
 # NoScroll
 
+[Español](README.md) | [English](README.en.md)
+
 Aplicación Android para reducir el consumo de Reels, Explorar y Shorts en las aplicaciones oficiales. Cubre accesos y contenido identificados y solicita **Atrás** al reconocer una sección bloqueada. El feed y los videos normales siguen disponibles.
 
 Funciona sin cuentas, servidores, anuncios ni permiso de Internet. Requiere Android 8.0 o posterior y que el usuario habilite su servicio de Accesibilidad.

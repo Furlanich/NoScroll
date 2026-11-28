@@ -1,5 +1,14 @@
 # Guía de desarrollo
 
+[Español](DESARROLLO.md) | [English](en/DEVELOPMENT.md)
+
+## Mantener los dos idiomas
+
+Conservar el comentario en español y su traducción inglesa en el mismo bloque KDoc
+o junto al comentario de línea, marcada `EN:`. Actualizar ambos al cambiar la lógica.
+Las guías españolas tienen su equivalente en `docs/en/`; `README` y `AGENTS` tienen
+versiones `.en.md` en la raíz. Mantener contenido y enlaces sincronizados.
+
 ## Qué problema resuelve cada parte
 
 NoScroll cubre accesos y contenido identificados de Reels, Explorar y Shorts, y pide

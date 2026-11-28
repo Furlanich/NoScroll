@@ -1,5 +1,7 @@
 # Trabajar en NoScroll
 
+[Español](AGENTS.md) | [English](AGENTS.en.md)
+
 ## Antes de editar
 
 1. Leé `README.md`, `docs/CONTEXTO_LLM.md` y los archivos relacionados con la tarea.
@@ -47,7 +49,9 @@
   Requiere dependencias previamente descargadas. Un fallo de caché no es un fallo del código.
 - Hacer cambios pequeños por responsabilidad. Explicar por qué existen los límites y
   validaciones; evitar comentarios que sólo traduzcan la instrucción siguiente.
-- Mantener nombres de código en inglés y explicaciones del proyecto en español.
+- Mantener nombres de código en inglés y comentarios en español e inglés. Las guías
+  en español están en la raíz y `docs/`; sus versiones inglesas están en
+  `README.en.md`, `AGENTS.en.md` y `docs/en/`. Actualizar ambos idiomas juntos.
   No crear abstracciones genéricas para un único detalle fácil de expresar localmente.
 - Actualizar los documentos afectados junto al código. No copiar logs de pruebas como
   documentación y no afirmar que compilación equivale a validación funcional.

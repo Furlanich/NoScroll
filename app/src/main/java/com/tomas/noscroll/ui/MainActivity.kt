@@ -25,6 +25,9 @@ import com.tomas.noscroll.preferences.BlockPreferences
 /**
  * Une preferencias, estado del servicio y ciclo de vida de la pantalla.
  * Abrir esta actividad no equivale a conectar el servicio de Accesibilidad.
+ *
+ * EN: Connects preferences, service state and the screen lifecycle. Opening this activity does not
+ * connect the Accessibility service.
  */
 class MainActivity : ComponentActivity() {
     private lateinit var preferences: BlockPreferences
@@ -42,6 +45,8 @@ class MainActivity : ComponentActivity() {
     } }
     // Este temporizador vive sólo mientras la actividad es visible. No forma parte
     // del monitor de apps y onStop lo cancela incluso si el servicio sigue conectado.
+    // EN: This timer lives only while the activity is visible. It is not part of app monitoring,
+    // and onStop cancels it even if the service remains connected.
     private val tick = object : Runnable {
         override fun run() {
             if (!observingHealth || !shouldRefreshClock(health)) return
@@ -95,7 +100,11 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
-    /** Sólo cambia las claves modificadas: cada notificación invalida la sesión del motor. */
+    /**
+     * Sólo cambia las claves modificadas: cada notificación invalida la sesión del motor.
+     *
+     * EN: Writes only changed keys: each notification invalidates the engine session.
+     */
     private fun saveOptions(updated: BlockingOptions) {
         if (updated.instagramReels != options.instagramReels) preferences.instagramReels = updated.instagramReels
         if (updated.instagramExplore != options.instagramExplore) preferences.instagramExplore = updated.instagramExplore
@@ -108,6 +117,8 @@ class MainActivity : ComponentActivity() {
         val manager = getSystemService(AccessibilityManager::class.java)
         val expected = ComponentName(this, NoScrollAccessibilityService::class.java)
         // Habilitado es un permiso/configuración; la conexión se informa por ServiceHealth.
+        // EN: Enabled is a permission/configuration state; ServiceHealth reports the connection
+        // separately.
         val listedAsEnabled = manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
             .any { info ->
                 val service = info.resolveInfo.serviceInfo
@@ -134,8 +145,10 @@ class MainActivity : ComponentActivity() {
                 return
             } catch (_: ActivityNotFoundException) {
                 // La actividad del fabricante puede cambiar entre versiones.
+                // EN: The manufacturer's activity may change between versions.
             } catch (_: SecurityException) {
                 // Algunas versiones no permiten abrir esta pantalla desde otra app.
+                // EN: Some versions do not allow this screen to be opened from another app.
             }
         }
         Toast.makeText(this, "No se pudo abrir inicio automático. Revisá los ajustes de NoScroll.", Toast.LENGTH_LONG).show()

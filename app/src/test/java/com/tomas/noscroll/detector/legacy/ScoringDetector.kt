@@ -1,6 +1,7 @@
 package com.tomas.noscroll.detector
 
 // Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+// EN: Reference implementation of the previous engine for synthetic tests; not included in the APK.
 
 import java.text.Normalizer
 import java.util.Locale
@@ -13,9 +14,14 @@ data class SignalRule(
     val control: Boolean = false,
 )
 
-/** Sólo IDs exactos de contenedores de reproducción, nunca IDs de pestañas o estantes.
+/**
+ * Sólo IDs exactos de contenedores de reproducción, nunca IDs de pestañas o estantes.
  * Se puntúa un único subárbol visible: no se suman señales de tarjetas independientes.
  * Los IDs son heurísticos y deben contrastarse con Logcat del teléfono; pueden cambiar.
+ *
+ * EN: Only exact player-container IDs, never tab or shelf IDs. A single visible subtree is scored;
+ * signals from independent cards are not combined. IDs are heuristics and must be checked against
+ * device Logcat; they can change.
  */
 abstract class ScoringDetector : ContentDetector {
     abstract val playerIds: Set<String>
@@ -52,6 +58,7 @@ abstract class ScoringDetector : ContentDetector {
                 if (match != null) {
                     signals[rule.name] = rule.points
                     // Un nodo no puede hacerse pasar por dos controles diferentes.
+                    // EN: One node cannot stand in for two different controls.
                     if (rule.control) controlNodes += match
                 }
             }
@@ -71,11 +78,14 @@ abstract class ScoringDetector : ContentDetector {
         return sequenceOf(node.text, node.description).any { raw ->
             val value = normalize(raw)
             // Evita que "Dislike" o "No me gusta" cuenten también como Like.
+            // EN: Prevents Dislike or the Spanish label 'No me gusta' from also counting as Like.
             if (rule.name == "LIKE_CONTROL" &&
                 (value.contains("dislike") || value.contains("no me gusta"))) false
             else rule.labels.any { label ->
                 // Etiquetas completas o prefijos separados por puntuación/cantidad.
                 // No buscamos subcadenas dentro de captions o títulos arbitrarios.
+                // EN: Complete labels or prefixes separated by punctuation/counts. No substring
+                // search within arbitrary captions or titles.
                 value == label || value.startsWith("$label,") ||
                     value.startsWith("$label.") || value.startsWith("$label:") ||
                     (value.startsWith("$label ") && value.drop(label.length + 1).firstOrNull()?.isDigit() == true)

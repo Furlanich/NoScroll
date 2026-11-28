@@ -1,5 +1,7 @@
 # Permisos, privacidad y diagnósticos
 
+[Español](PRIVACIDAD.md) | [English](en/PRIVACY.md)
+
 ## Acceso de la aplicación
 
 NoScroll necesita que el usuario habilite Accesibilidad para recibir eventos de ventana, reconocer controles y mostrar cubiertas. No solicita Internet, acceso de uso, contactos, mensajes, notificaciones, cámara, micrófono, almacenamiento, VPN, root ni `SYSTEM_ALERT_WINDOW`.

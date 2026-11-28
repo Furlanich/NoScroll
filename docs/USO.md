@@ -1,5 +1,7 @@
 # Instalación y uso
 
+[Español](USO.md) | [English](en/USAGE.md)
+
 1. Instalá el APK y abrí NoScroll. Una actualización con el mismo identificador y firma conserva las preferencias; desinstalar borra la configuración local.
 2. Elegí qué bloquear: Reels, Explorar de Instagram y Shorts de YouTube. La opción de ocultar contenido controla las cubiertas visuales.
 3. Entrá a Ajustes → Accesibilidad → NoScroll y habilitá **Usar NoScroll**. El nombre y la ubicación del menú dependen del fabricante.

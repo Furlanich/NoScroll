@@ -1,5 +1,7 @@
 # Reescritura por etapas
 
+[Español](REESCRITURA.md) | [English](en/REWRITE.md)
+
 ## Objetivo y criterio
 
 Facilitar que una persona pueda comprender, revisar y modificar NoScroll sin conocer

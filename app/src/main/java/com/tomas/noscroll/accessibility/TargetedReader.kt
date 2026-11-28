@@ -7,6 +7,9 @@ import com.tomas.noscroll.detector.MaskRect
  * Busca identificadores conocidos y consulta sólo sus subárboles delimitados.
  * No recorre todos los hijos de la raíz ni conserva textos de la pantalla.
  * Navegación, reproductor y tarjetas producen resultados independientes.
+ *
+ * EN: Searches known identifiers and queries only their bounded subtrees. Does not traverse all
+ * root children or retain screen text. Navigation, player and cards produce independent results.
  */
 class TargetedReader(private val clock: () -> Long) {
     fun read(
@@ -53,6 +56,8 @@ class TargetedReader(private val clock: () -> Long) {
 
         // El presupuesto es compartido por la lectura completa. Cancelar una sesión
         // evita nuevas consultas; no puede interrumpir una llamada a Android ya iniciada.
+        // EN: The budget is shared across the entire read. Cancelling a session prevents new
+        // queries but cannot interrupt an Android call already in progress.
         fun check() {
             if (!shouldContinue()) throw Incomplete("CANCELLED")
             if (clock() - started > MAX_READ_MS || queries >= MAX_QUERIES)
@@ -72,7 +77,11 @@ class TargetedReader(private val clock: () -> Long) {
                 .takeIf { it.width > 0 && it.height > 0 }
         }
 
-        /** Los nodos encontrados son temporales y se liberan aunque la consulta falle. */
+        /**
+         * Los nodos encontrados son temporales y se liberan aunque la consulta falle.
+         *
+         * EN: Found nodes are temporary and are released even if the query fails.
+         */
         private fun matches(scope: StructuralNode, id: String, use: (StructuralNode) -> Unit) {
             check()
             queries++
@@ -93,12 +102,18 @@ class TargetedReader(private val clock: () -> Long) {
         }
 
         // Una coincidencia por ID fuera de la zona inferior no autoriza tapar la pantalla.
+        // EN: An ID match outside the bottom area does not authorize covering the screen.
         private fun tabRect(node: StructuralNode): MaskRect? = rect(node)?.takeIf {
             it.top >= rootBounds.top + rootBounds.height * 0.70 &&
                 it.height <= rootBounds.height * 0.18 && it.width <= rootBounds.width * 0.36
         }
 
-        /** Cada superficie informa sus propios fallos: el feed no invalida la barra. */
+        /**
+         * Cada superficie informa sus propios fallos: el feed no invalida la barra.
+         *
+         * EN: Each surface reports its own failures: the feed does not invalidate the navigation
+         * bar.
+         */
         fun navigation(settings: HidingSettings): NavigationObservation {
             return try {
                 if (packageName == IG) instagramNavigation(settings) else youtubeNavigation(settings)
@@ -113,6 +128,7 @@ class TargetedReader(private val clock: () -> Long) {
             }
             val names = buildList {
                 add("feed_tab") // Sirve de referencia geométrica; no se cubre.
+                // EN: Used as a geometry reference; it is not covered.
                 if (settings.instagramReels) add("clips_tab")
                 if (settings.instagramExplore) add("search_tab")
             }
@@ -166,8 +182,13 @@ class TargetedReader(private val clock: () -> Long) {
             )
         }
 
-        /** Sólo celdas de una barra ya identificada, hasta dos niveles de etiquetas.
-         * El adaptador convierte las etiquetas a categorías antes de devolverlas. */
+        /**
+         * Sólo celdas de una barra ya identificada, hasta dos niveles de etiquetas.
+         * El adaptador convierte las etiquetas a categorías antes de devolverlas.
+         *
+         * EN: Only cells of an already identified bar, with at most two label levels. The adapter
+         * converts labels to categories before returning them.
+         */
         private fun navigationShorts(node: StructuralNode, depth: Int): Boolean {
             check()
             if (node.controlToken(navigation = true) == ControlToken.SHORTS) return true
@@ -179,7 +200,11 @@ class TargetedReader(private val clock: () -> Long) {
             return found
         }
 
-        /** Recorrido permitido sólo bajo una barra o un reproductor reconocido. */
+        /**
+         * Recorrido permitido sólo bajo una barra o un reproductor reconocido.
+         *
+         * EN: Traversal is permitted only below a recognized bar or player.
+         */
         private fun children(node: StructuralNode, max: Int, use: (StructuralNode) -> Unit) {
             check()
             val count = node.childCount
@@ -258,6 +283,9 @@ class TargetedReader(private val clock: () -> Long) {
             // Algunas versiones no publican IDs para los botones. La alternativa
             // admite sólo controles pequeños del lateral derecho de un reproductor
             // ya identificado; excluye los subárboles conocidos de contenido personal.
+            // EN: Some versions do not expose button IDs. The fallback accepts only small controls
+            // on the right side of an already identified player and excludes known subtrees
+            // containing personal content.
             var visited = 0
             fun visit(node: StructuralNode, depth: Int) {
                 check()
@@ -280,6 +308,8 @@ class TargetedReader(private val clock: () -> Long) {
 
         // Exigimos varios controles dentro del mismo contenedor para no confundir
         // un video común con Shorts. Estos umbrales son heurísticas de compatibilidad.
+        // EN: Several controls within the same container are required to avoid mistaking an
+        // ordinary video for Shorts. These thresholds are compatibility heuristics.
         private fun enoughSignals(signals: Set<ControlToken>): Boolean {
             val controls = signals.count { it in CONTROL_SIGNALS }
             val contextSignals = signals.count { it == ControlToken.SHORTS || it == ControlToken.REMIX }
@@ -297,6 +327,8 @@ class TargetedReader(private val clock: () -> Long) {
                         val bounds = rect(card) ?: return@matches
                         // El ID identifica el estante específico. No hace falta leer
                         // títulos ni descripciones de las publicaciones que contiene.
+                        // EN: The ID identifies the dedicated shelf. There is no need to read the
+                        // titles or descriptions of its posts.
                         if (bounds.width >= rootBounds.width * 0.55 && bounds.height < rootBounds.height * 0.80)
                             regions["$id:${index++}"] = bounds
                     }

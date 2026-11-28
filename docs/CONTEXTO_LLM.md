@@ -1,8 +1,13 @@
 # Contexto para un asistente de programación
 
+[Español](CONTEXTO_LLM.md) | [English](en/LLM_CONTEXT.md)
+
 Este documento permite trabajar sin acceso a conversaciones previas. Las reglas de
 trabajo están en [AGENTS.md](../AGENTS.md); los detalles para personas, en
 [DESARROLLO.md](DESARROLLO.md). Leerlos antes de proponer otra arquitectura.
+
+Mantener comentarios y guías en español e inglés. Las versiones inglesas están en
+`README.en.md`, `AGENTS.en.md` y `docs/en/`; los comentarios traducidos llevan `EN:`.
 
 ## Producto y alcance
 

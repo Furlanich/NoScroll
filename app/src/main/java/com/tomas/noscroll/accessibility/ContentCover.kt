@@ -19,8 +19,13 @@ import android.widget.TextView
 import com.tomas.noscroll.R
 import com.tomas.noscroll.detector.MaskRect
 
-/** Las tres capas son independientes. Las operaciones de vistas se realizan en main;
- * la lectura de la app y la elección de sus regiones pertenecen al trabajador del servicio. */
+/**
+ * Las tres capas son independientes. Las operaciones de vistas se realizan en main;
+ * la lectura de la app y la elección de sus regiones pertenecen al trabajador del servicio.
+ *
+ * EN: The three layers are independent. View operations run on the main thread; reading the app and
+ * choosing its regions belong to the service's worker.
+ */
 class ContentCover(
     private val service: AccessibilityService,
     private val onBack: () -> Unit,
@@ -73,6 +78,10 @@ class ContentCover(
      * Cada región tiene su propia ventana táctil sin tomar el foco de la app.
      * NOT_FOCUSABLE conserva el foco; NOT_TOUCH_MODAL deja pasar los toques externos.
      * No sustituir este conjunto por una ventana transparente que ocupe toda la pantalla.
+     *
+     * EN: Each region has its own touchable window without taking focus from the app. NOT_FOCUSABLE
+     * preserves focus; NOT_TOUCH_MODAL lets outside touches pass through. Do not replace this
+     * arrangement with a transparent window covering the entire screen.
      */
     private fun createRegion(scope: OverlayScope, layer: OverlayLayer, rect: MaskRect): OverlayHandle {
         val display = service.getSystemService(DisplayManager::class.java).getDisplay(scope.displayId)

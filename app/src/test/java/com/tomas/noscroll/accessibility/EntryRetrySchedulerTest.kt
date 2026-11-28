@@ -40,6 +40,7 @@ class EntryRetrySchedulerTest {
         assertTrue(c.scheduler.requestNext())
         val current = c.tasks.keys.single()
         old.run() // El ejecutor ya podría haber extraído esta tarea antes de cancelarla.
+        // EN: The executor may already have removed this task from its queue before cancellation.
         assertEquals(b, c.scheduler.candidate)
         assertTrue(c.scheduler.hasPending)
         assertSame(current, c.tasks.keys.single())

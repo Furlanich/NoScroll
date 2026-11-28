@@ -4,7 +4,11 @@ import android.os.SystemClock
 import android.util.Log
 import com.tomas.noscroll.BuildConfig
 
-/** Diagnóstico DEBUG de estados y contadores; nunca recibe nodos ni texto de pantalla. */
+/**
+ * Diagnóstico DEBUG de estados y contadores; nunca recibe nodos ni texto de pantalla.
+ *
+ * EN: DEBUG diagnostics for states and counters; never receives nodes or screen text.
+ */
 class ServiceLogger {
     private val stageTimes = mutableMapOf<String, Long>()
     private val history = ArrayDeque<String>()

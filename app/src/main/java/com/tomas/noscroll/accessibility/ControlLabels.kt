@@ -6,6 +6,9 @@ import java.util.Locale
 /**
  * Clasifica etiquetas de controles permitidos, en español o inglés.
  * El texto se limita antes de normalizarlo y nunca se devuelve, registra o conserva.
+ *
+ * EN: Classifies permitted control labels in Spanish or English. Text is bounded before
+ * normalization and is never returned, logged or retained.
  */
 internal object ControlLabels {
     fun classify(raw: CharSequence?, navigation: Boolean): ControlToken? {
@@ -17,6 +20,8 @@ internal object ControlLabels {
             value.startsWith("$label.") || value.startsWith("$label:") ||
             (value.startsWith("$label ") && value.drop(label.length + 1).firstOrNull()?.isDigit() == true)
         // Dislike se resuelve primero para que "no me gusta" no cuente como Like.
+        // EN: Resolve Dislike first so that the Spanish label 'no me gusta' does not also count as
+        // Like.
         return when {
             starts("dislike") || starts("no me gusta") -> ControlToken.DISLIKE
             starts("like") || starts("me gusta") || starts("poner me gusta en este video") -> ControlToken.LIKE

@@ -2,7 +2,11 @@ package com.tomas.noscroll.accessibility
 
 import com.tomas.noscroll.detector.MaskRect
 
-/** Todas las coordenadas son de pantalla; el scope conserva la ventana de origen. */
+/**
+ * Todas las coordenadas son de pantalla; el scope conserva la ventana de origen.
+ *
+ * EN: All coordinates are screen-relative; the scope retains the originating window.
+ */
 data class OverlayScope(
     val pkg: String,
     val windowId: Int,
@@ -17,14 +21,23 @@ internal fun MaskRect.inside(bounds: MaskRect): Boolean =
 
 internal enum class OverlayLayer(val z: Int) { CARDS(10), NAVIGATION(20), PLAYER(30) }
 
-/** Un recurso por región: nunca hay una superficie táctil transparente de pantalla completa. */
+/**
+ * Un recurso por región: nunca hay una superficie táctil transparente de pantalla completa.
+ *
+ * EN: One resource per region: never a transparent touch surface covering the entire screen.
+ */
 internal interface OverlayHandle {
     fun move(rect: MaskRect)
     fun release()
 }
 
-/** Propiedad y reconciliación independientes de Android, usadas por las ventanas de accesibilidad.
- * No tiene reloj: sólo una observación del servicio puede reemplazar o retirar regiones. */
+/**
+ * Propiedad y reconciliación independientes de Android, usadas por las ventanas de accesibilidad.
+ * No tiene reloj: sólo una observación del servicio puede reemplazar o retirar regiones.
+ *
+ * EN: Android-independent ownership and reconciliation used by accessibility windows. There is no
+ * clock: only a service observation can replace or remove regions.
+ */
 internal class OverlayRegions(
     private val create: (OverlayScope, OverlayLayer, MaskRect) -> OverlayHandle,
     private val onFailure: (String) -> Unit,
@@ -39,6 +52,7 @@ internal class OverlayRegions(
     fun show(layer: OverlayLayer, current: OverlayScope, requested: Map<String, MaskRect>) {
         if (current != scope) {
             // Una región nunca se reutiliza en otra ventana, pantalla u orientación.
+            // EN: A region is never reused across a different window, display or orientation.
             clear()
             scope = current
         }
@@ -55,6 +69,8 @@ internal class OverlayRegions(
                 } else {
                     // Mover la misma ventana evita desmontarla y crear un hueco
                     // táctil cada vez que cambia ligeramente su geometría.
+                    // EN: Moving the same window avoids removing it and creating a gap in touch
+                    // protection whenever its geometry changes slightly.
                     old.handle.move(rect)
                     old.rect = rect
                 }
@@ -66,6 +82,7 @@ internal class OverlayRegions(
             }
         }
         // La lista es una copia: retirar regiones no modifica el iterador del mapa.
+        // EN: This list is a copy: removing regions does not mutate the map iterator.
         for (id in regions.keys.filter { it !in desired }) {
             regions.remove(id)?.let { release(it.handle) }
             changed = true

@@ -14,7 +14,11 @@ import com.tomas.noscroll.accessibility.CapabilityStatus
 import com.tomas.noscroll.accessibility.ProtectionPhase
 import com.tomas.noscroll.accessibility.ServiceStatus
 
-/** Valores de la pantalla; sólo MainActivity los guarda en preferencias. */
+/**
+ * Valores de la pantalla; sólo MainActivity los guarda en preferencias.
+ *
+ * EN: Screen values; only MainActivity saves them to preferences.
+ */
 internal data class BlockingOptions(
     val instagramReels: Boolean = true,
     val instagramExplore: Boolean = true,
@@ -22,12 +26,20 @@ internal data class BlockingOptions(
     val hideContent: Boolean = true,
 )
 
-/** El reloj sólo actualiza la antigüedad del estado; no consulta Instagram ni YouTube. */
+/**
+ * El reloj sólo actualiza la antigüedad del estado; no consulta Instagram ni YouTube.
+ *
+ * EN: The clock only updates the age of the state; it does not query Instagram or YouTube.
+ */
 internal fun shouldRefreshClock(status: ServiceStatus): Boolean =
     status.connected && status.monitoring &&
         status.phase in setOf(ProtectionPhase.ACTIVE, ProtectionPhase.DEGRADED)
 
-/** Presentación sin lecturas de Android ni escritura de preferencias. */
+/**
+ * Presentación sin lecturas de Android ni escritura de preferencias.
+ *
+ * EN: Presentation without Android reads or preference writes.
+ */
 @Composable
 internal fun NoScrollScreen(
     serviceEnabled: Boolean,
@@ -86,7 +98,11 @@ internal fun NoScrollScreen(
     }
 }
 
-/** El permiso, la conexión y una lectura reciente son condiciones distintas. */
+/**
+ * El permiso, la conexión y una lectura reciente son condiciones distintas.
+ *
+ * EN: Permission, connection and a recent read are distinct conditions.
+ */
 @Composable
 private fun ProtectionSummary(
     serviceEnabled: Boolean,

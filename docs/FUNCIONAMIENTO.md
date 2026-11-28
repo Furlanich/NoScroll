@@ -1,5 +1,7 @@
 # Funcionamiento interno y energía
 
+[Español](FUNCIONAMIENTO.md) | [English](en/ARCHITECTURE.md)
+
 ## Activación y estados
 
 Android entrega eventos de cambio de ventana al servicio de Accesibilidad. Fuera de Instagram y YouTube seleccionados, y con pantalla apagada o bloqueada, el motor detiene las consultas periódicas y retira las cubiertas. El servicio permanece vinculado para recibir los próximos eventos del sistema.

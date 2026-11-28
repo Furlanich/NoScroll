@@ -3,6 +3,9 @@ package com.tomas.noscroll.accessibility
 /**
  * Separación entre peticiones de Atrás. El llamador entrega tiempos monotónicos
  * de elapsedRealtime; cambiar la hora civil del teléfono no altera esta espera.
+ *
+ * EN: Spacing between Back requests. The caller supplies monotonic elapsedRealtime timestamps;
+ * changing the phone's wall clock does not affect this delay.
  */
 class BlockCooldown(private val durationMs: Long = 1_200) {
     private var lastAttempt: Long? = null

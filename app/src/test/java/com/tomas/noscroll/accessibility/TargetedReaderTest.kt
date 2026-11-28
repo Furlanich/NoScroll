@@ -212,7 +212,8 @@ class TargetedReaderTest {
                 actionable = true; permitLabel = true; token = signal
             }
         }
-        // Their getters throw if a reader ever asks for arbitrary/private text.
+        // ES: Sus getters lanzan una excepción si el lector pide texto arbitrario o privado.
+        // EN: Their getters throw if a reader ever asks for arbitrary/private text.
         player.nodes += node("reel_video_title", YT, MaskRect(0, 1500, 900, 1700)).apply { actionable = true }
         player.nodes += node("reel_channel_name", YT, MaskRect(0, 1700, 900, 1800)).apply { actionable = true }
         player.nodes += node(pkg = YT, bounds = MaskRect(0, 100, 900, 500)).apply { actionable = true }

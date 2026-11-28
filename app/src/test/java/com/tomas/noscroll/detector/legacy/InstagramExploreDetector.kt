@@ -1,11 +1,18 @@
 package com.tomas.noscroll.detector
 
 // Referencia del motor anterior para pruebas sintéticas; no se incluye en el APK.
+// EN: Reference implementation of the previous engine for synthetic tests; not included in the APK.
 
-/** IDs y selección observados en Explorar de Instagram 445.0.0.45.83.
+/**
+ * IDs y selección observados en Explorar de Instagram 445.0.0.45.83.
  * La lupa presente en la navegación no basta: debe estar seleccionada y el pager
  * principal debe contener el botón de búsqueda visible. El árbol del servicio
- * omite explore_action_bar, aunque UIAutomator sí lo muestra. */
+ * omite explore_action_bar, aunque UIAutomator sí lo muestra.
+ *
+ * EN: IDs and selection observed in Instagram Explore 445.0.0.45.83. The navigation magnifying
+ * glass alone is insufficient: it must be selected, and the main pager must contain the visible
+ * search button. The service tree omits explore_action_bar, although UIAutomator shows it.
+ */
 class InstagramExploreDetector : ContentDetector {
     override val packageName = "com.instagram.android"
 

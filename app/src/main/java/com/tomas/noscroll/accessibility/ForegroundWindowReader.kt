@@ -5,7 +5,11 @@ import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 
-/** La raíz pertenece al llamador: debe liberarla incluso si descarta la lectura. */
+/**
+ * La raíz pertenece al llamador: debe liberarla incluso si descarta la lectura.
+ *
+ * EN: The caller owns the root and must release it even when discarding the observation.
+ */
 internal data class ForegroundWindow(
     val root: AccessibilityNodeInfo?,
     val focusedId: Int,
@@ -17,6 +21,10 @@ internal data class ForegroundWindow(
  * Resuelve la ventana de aplicación que tiene el foco sin recorrer su contenido.
  * Una ventana del sistema, por ejemplo el teclado o un diálogo, suspende la actuación.
  * Nuestras cubiertas son la excepción: no deben hacer que perdamos la app de origen.
+ *
+ * EN: Resolves the focused application window without traversing its content. A system window, such
+ * as the keyboard or a dialog, suspends intervention. Our overlays are the exception: they must not
+ * make us lose the originating app.
  */
 internal class ForegroundWindowReader(private val service: AccessibilityService) {
     fun read(): ForegroundWindow {

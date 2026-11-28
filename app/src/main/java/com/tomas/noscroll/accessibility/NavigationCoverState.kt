@@ -2,9 +2,15 @@ package com.tomas.noscroll.accessibility
 
 import com.tomas.noscroll.detector.MaskRect
 
-/** Conserva un tab ausente sólo con barra y geometría reconfirmadas por el lector de
+/**
+ * Conserva un tab ausente sólo con barra y geometría reconfirmadas por el lector de
  * navegación. Un fallo del lector, otra ventana o una barra distinta invalidan el recuerdo.
- * Tres observaciones ausentes toleran datos transitorios; la cuarta exige retirar la región. */
+ * Tres observaciones ausentes toleran datos transitorios; la cuarta exige retirar la región.
+ *
+ * EN: Retains a missing tab only when the navigation reader reconfirms the bar and geometry. A
+ * reader failure, another window or a different bar invalidates the remembered region. Three
+ * missing observations tolerate transient data; the fourth requires removing the region.
+ */
 class NavigationCoverState(private val maxMissingObservations: Int = 3) {
     private data class Seen(val rect: MaskRect, var missing: Int = 0)
     var window: OverlayScope? = null
@@ -33,6 +39,7 @@ class NavigationCoverState(private val maxMissingObservations: Int = 3) {
                 (validAnchor == null || rect.inside(validAnchor))
         }
         // Una celda observada ocupando el sitio recordado invalida esa posición.
+        // EN: An observed cell occupying the remembered location invalidates that position.
         remembered.entries.removeAll { (id, seen) ->
             id !in valid && valid.any { (otherId, rect) -> otherId != id && intersects(rect, seen.rect) }
         }
