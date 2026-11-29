@@ -53,6 +53,7 @@ Paths in this table are relative to `app/src/main/java/com/tomas/noscroll/`.
 | `ui/MainActivity.kt` | Lifecycle, preferences and opening settings | Read Instagram or YouTube |
 | `ui/NoScrollScreen.kt` | Screen composition and status text | Save configuration directly |
 | `debug/ServiceLogger.kt` | Bounded DEBUG diagnostics for states and counters | Log screen text |
+| `diagnostics/ProcessExitReader.kt` | Category and timestamp of its own package's latest exit | Read traces or other packages, poll or persist history |
 
 ## Two threads with specific responsibilities
 
@@ -148,8 +149,9 @@ its synthetic tests; **it is neither compiled into the APK nor called by the cur
 service**. Its results do not automatically validate `TargetedReader`.
 
 The cases in `accessibility/` cover current engine components: scheduling, entry,
-geometry, reading and cancellation. These are existing synthetic scenarios. The
-rewrite adds no cases and does not run the test suite.
+geometry, reading and cancellation. These are synthetic scenarios. YouTube rules include intermediate bar groups
+and containers with matching geometry, with negative cases for privacy, size and
+window identity. Adding or running tests requires task authorization.
 
 ## Environment setup and compilation
 
@@ -172,6 +174,12 @@ build does not demonstrate working overlays on a particular Instagram or HyperOS
 version.
 
 ## Responsible diagnostics and publication
+
+`diagnostics/ProcessExitReader` queries one exit for its own package through
+`ActivityManager`. `MainActivity` runs it off the UI thread and discards the result
+if the revision changed or visibility ended. The executor shuts down in `onStop`;
+it is not part of monitoring and adds no periodic work. Only category and timestamp
+are exposed, including beta/release. Do not read `description`, traces or other packages.
 
 `ServiceLogger` only produces history and `logcat` entries in DEBUG. The service's
 `dump()` still exposes operational metadata in release builds; reducing it remains

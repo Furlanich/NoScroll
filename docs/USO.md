@@ -26,11 +26,31 @@ La pantalla informa por separado la barra, el reproductor, las tarjetas y la úl
 
 ## Si deja de proteger
 
+Antes de reactivar el servicio, comprobá si **Usar NoScroll** está apagado o si
+sigue encendido con una advertencia. Esa diferencia ayuda a investigar la causa;
+no hace falta capturar la pantalla. Ver [desactivación y conexión](ACCESIBILIDAD.md).
+
 Revisá el permiso y la conexión por separado. Si el servicio está desconectado, desactivá y reactivá **Usar NoScroll** desde Accesibilidad. Abrir solamente la pantalla de NoScroll no garantiza la reconexión.
 
 Un proceso suspendido o detenido por el sistema no puede ejecutar la protección. El inicio automático puede ser relevante según el fabricante, pero no asegura inmunidad frente a cierres. NoScroll no depende del cable USB.
 
 Para pausar la protección, apagá los bloqueos o deshabilitá el servicio de Accesibilidad.
+
+## Diagnóstico de la última salida
+
+Desde la beta 1.3.1-beta.2, el panel **Última salida de NoScroll** muestra categoría
+y fecha del último registro disponible de Android. Se actualiza al volver a esta
+pantalla o pulsar **Actualizar diagnóstico**. Requiere Android 11; en versiones
+anteriores la protección conserva su alcance, pero esta consulta no está disponible.
+
+El registro puede pertenecer a una versión anterior o a la actualización que acabás
+de instalar. Una detención solicitada no identifica quién la ordenó; una fecha
+anterior al fallo no explica ese fallo. Sin registros o ante error, la causa sigue
+sin confirmarse. Esta consulta tampoco identifica un proceso aún congelado.
+
+Si ocurre un fallo, comprobá primero el interruptor de Accesibilidad y después abrí
+NoScroll para consultar el motivo: abrirla podría reactivar un proceso suspendido.
+El panel no solicita permisos nuevos ni guarda historial o contenido de otras apps.
 
 ## Qué cambia cada opción
 

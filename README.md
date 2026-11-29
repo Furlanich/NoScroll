@@ -10,6 +10,7 @@ Funciona sin cuentas, servidores, anuncios ni permiso de Internet. Requiere Andr
 
 - [Instalación, configuración y uso](docs/USO.md).
 - [Funcionamiento interno y energía](docs/FUNCIONAMIENTO.md).
+- [Desactivación de Accesibilidad y pérdida de conexión](docs/ACCESIBILIDAD.md).
 - [Permisos, privacidad y tratamiento de diagnósticos](docs/PRIVACIDAD.md).
 - [Guía de desarrollo y mapa del código](docs/DESARROLLO.md).
 - [Etapas y alcance de la reescritura](docs/REESCRITURA.md).
@@ -43,6 +44,22 @@ Se necesita Android SDK 36 y JDK 21. La configuración local del SDK se guarda e
 ```
 
 El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`. Las pruebas unitarias conservadas usan escenarios escritos en código; no deben cargar capturas ni muestras de un teléfono personal. Los resultados, archivos auxiliares y diagnósticos de desarrollo se mantienen fuera del repositorio, según la política de privacidad.
+
+### Beta para compartir
+
+```bash
+./gradlew assembleBeta
+```
+
+Genera `app/build/outputs/apk/beta/app-beta.apk`, versión `1.3.1-beta.3`, con modo
+de depuración desactivado y la firma de desarrollo local. Conserva el identificador
+de aplicación y las preferencias al actualizar una instalación con firma compatible.
+Las actualizaciones para los testers deben conservar esa misma firma; la clave
+permanece fuera del repositorio y no se incluye al compartir el código fuente.
+Esta variante aún no configura una clave definitiva de publicación. El alcance del
+diagnóstico operativo está descrito en [privacidad](docs/PRIVACIDAD.md).
+Incluye el panel **Última salida de NoScroll**, para consultar el motivo de salida
+del propio proceso. Este diagnóstico no corrige por sí solo la desactivación de Accesibilidad.
 
 ## Licencia
 

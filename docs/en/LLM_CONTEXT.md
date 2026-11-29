@@ -35,6 +35,7 @@ The user enables permission in Android.
 | Coalescing and backup checks | `InspectionLoop` |
 | Back retries | `BlockAttempts`, `BlockCooldown`, `ActionTicket`, `requestBack` |
 | User-visible status | `ServiceHealth`, `NoScrollScreen`, `MainActivity` |
+| Own-process exit reason | `diagnostics/ProcessExitReader`, `MainActivity`, `NoScrollScreen` |
 | Preferences | `BlockPreferences` and `BlockingOptions` |
 
 Production Kotlin files are under `app/src/main/java/com/tomas/noscroll/`. Shared
@@ -110,6 +111,14 @@ Use SDK 36; tool versions are pinned by the wrapper/build configuration. Inspect
 the build before suggesting upgrades.
 
 ## What remains unproven or unresolved
+
+For permission disabling and connection loss, read
+[ACCESSIBILITY.md](ACCESSIBILITY.md). Distinguish force stops, crashes and freezing.
+Beta 1.3.1-beta.3 queries the category and timestamp of its own package's latest exit
+on returning to the activity or following a manual action, without persisting them.
+There is no periodic polling or reading of descriptions or traces. `onStop` cancels
+pending work and its revision discards late results. Do not attribute an incident
+to the manufacturer without evidence or mistake this diagnostic for permission recovery.
 
 The rewrite improves organization and explanation. It does not establish stability
 on physical devices, autonomous HyperOS reconnection in recommended battery mode or

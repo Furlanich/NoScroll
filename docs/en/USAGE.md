@@ -39,6 +39,10 @@ Permission being enabled or a Back request alone does not prove content was bloc
 
 ## If protection stops
 
+Before toggling the service, check whether **Usar NoScroll** is off or remains on
+with a warning. This distinction helps investigate the cause; no screenshot is
+needed. See [disabling and connection loss](ACCESSIBILITY.md).
+
 Check permission and connection separately. If disconnected, turn **Usar NoScroll**
 off and on again in Accessibility settings. Merely opening the NoScroll screen does
 not guarantee reconnection.
@@ -48,6 +52,22 @@ be relevant depending on the manufacturer, but does not prevent all terminations
 NoScroll does not depend on a USB cable.
 
 To pause protection, turn off blocking options or disable the Accessibility service.
+
+## Last-exit diagnostic
+
+Since beta 1.3.1-beta.2, **Última salida de NoScroll** (“NoScroll's last exit”) shows
+the category and timestamp of Android's latest available record. It refreshes when
+returning to this screen or pressing **Actualizar diagnóstico** (“Refresh diagnostics”).
+Requires Android 11; older versions retain the same protection scope without this query.
+
+The record may belong to a previous version or the update just installed. A stop
+request does not identify who ordered it; a timestamp before the failure does not
+explain that failure. Missing records or query errors leave the cause unconfirmed.
+This query also cannot identify a process that is still frozen.
+
+If a failure occurs, check the Accessibility switch before opening NoScroll to read
+the reason: opening it could resume a suspended process. The panel requests no new
+permissions and stores no history or content from other apps.
 
 ## What each option changes
 

@@ -41,6 +41,16 @@ servidor; tampoco incluye una función de exportación automática de diagnósti
 
 ## Diferencia entre DEBUG y release
 
+Desde la beta 1.3.1-beta.2, la pantalla consulta el último motivo de salida de su
+propio paquete mediante `ApplicationExitInfo` en Android 11 o posterior. Sólo lee
+categoría y fecha. Se consulta fuera del hilo de interfaz al volver a la pantalla
+o tocar **Actualizar diagnóstico**; no hay sondeo periódico. Al ocultar la actividad
+se cancela el trabajo pendiente y se descarta cualquier resultado tardío.
+
+Este panel también está disponible sin DEBUG. El registro pertenece a Android;
+NoScroll no lo persiste, exporta ni transmite. No lee descripciones libres, trazas,
+registros de otras apps ni contenido de pantalla para este diagnóstico. No añade permisos.
+
 `ServiceLogger` sólo funciona en DEBUG: conserva hasta 40 entradas en memoria y
 escribe metadatos propios en `logcat`, con reducción de mensajes repetidos. El
 diagnóstico puntual de navegación también está condicionado a DEBUG.

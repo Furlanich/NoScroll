@@ -13,6 +13,7 @@ It works without accounts, servers, ads or the Internet permission. Requires And
 
 - [Installation, configuration and usage](docs/en/USAGE.md).
 - [Internal operation and energy use](docs/en/ARCHITECTURE.md).
+- [Accessibility disabling and connection loss](docs/en/ACCESSIBILITY.md).
 - [Permissions, privacy and diagnostic handling](docs/en/PRIVACY.md).
 - [Development guide and code map](docs/en/DEVELOPMENT.md).
 - [Rewrite stages and scope](docs/en/REWRITE.md).
@@ -56,6 +57,22 @@ The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. Existing un
 tests use scenarios written in code; they must not load captures or samples from a
 personal phone. Development outputs, auxiliary files and diagnostics are kept outside
 the repository under the privacy policy.
+
+### Shareable beta
+
+```bash
+./gradlew assembleBeta
+```
+
+Generates `app/build/outputs/apk/beta/app-beta.apk`, version `1.3.1-beta.3`, with
+debugging disabled and the local development signing key. It preserves the app ID
+and preferences when updating an installation with a compatible signature. Updates
+for testers must keep that same signature; the key remains outside the repository
+and is not included when sharing source code. This variant does not yet configure a
+final publication key. Operational diagnostic scope is described in
+[privacy](docs/en/PRIVACY.md).
+Includes **Última salida de NoScroll** (“NoScroll's last exit”), which queries the
+reason for its own process's exit. This diagnostic does not itself fix Accessibility disabling.
 
 ## License
 

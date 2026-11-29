@@ -53,13 +53,25 @@ consulta sus metadatos de ventana; no inicia un recorrido estructural de su cont
 | Barra de YouTube | Contenedor `pivot_bar`; celdas delimitadas y etiqueta Shorts clasificada, con profundidad acotada. |
 | Reproductor Reels | Contenedor específico suficientemente grande, componente de contexto y al menos dos grupos de controles asociados. |
 | Explorar | Pestaña de búsqueda seleccionada, pager principal y control de búsqueda accionable dentro de él. |
-| Reproductor Shorts | Contenedor específico grande y combinación suficiente de controles/contexto. La alternativa por etiquetas sólo visita controles pequeños y delimitados. |
+| Reproductor Shorts | Tres contenedores específicos y geometría coincidente, o contenedor grande con combinación suficiente de controles/contexto. La alternativa por etiquetas sólo visita controles pequeños y delimitados. |
 | Tarjetas/estantes | IDs específicos de estantes Reels/Shorts y geometría compatible; no se decide por palabras de una publicación. |
 
 Estas reglas son heurísticas del código, no estructuras garantizadas por las otras
 apps. Se consultan hasta 180 operaciones, con un presupuesto de 450 ms y hasta 16
 coincidencias por búsqueda. No es un plazo duro: una llamada ya iniciada a Android
 puede tardar más antes de que el lector pueda comprobar cancelación o presupuesto.
+
+La barra de YouTube puede contener hasta dos grupos intermedios antes de sus celdas.
+El lector atraviesa esos grupos sólo dentro de `pivot_bar`; consulta etiquetas
+únicamente en celdas con geometría de pestaña. Una etiqueta pequeña aislada no
+autoriza a cubrir toda una pestaña, y dos regiones Shorts distintas son ambiguas.
+
+En la variante estructural de Shorts se consultan `reel_watch_fragment_root`,
+`reel_watch_player` y `reel_recycler` desde la raíz. Las búsquedas dentro de un nodo
+pueden no devolver descendientes. Se exige que video y recycler tengan el mismo
+rectángulo grande, contenido en el fragmento, con paquete, ventana y visibilidad
+válidos. Esta ruta no consulta etiquetas; un ID aislado, geometrías diferentes,
+ventanas distintas o un estante pequeño no bastan para confirmar el reproductor.
 
 ## Ausencia, incertidumbre y retención
 
@@ -99,6 +111,12 @@ La actividad escucha ese estado mientras está visible. Su reloj de un segundo m
 la antigüedad de una comprobación; no lee las apps. Un estado activo con comprobación
 válida de más de seis segundos se presenta como protección limitada. Al ocultar la
 actividad se retiran observadores y reloj.
+
+La actividad también consulta la última salida del propio paquete mediante
+`ProcessExitReader`, desde Android 11. Es una operación puntual al volver a la
+pantalla o pulsar actualizar, con un trabajador temporal que se cierra en `onStop`.
+Sólo pasan categoría y fecha a la interfaz; no se guardan ni recuperan permisos.
+Esto no explica un proceso aún congelado ni cambia el bucle de protección.
 
 Sólo se guardan cuatro preferencias. Una actualización compatible conserva sus
 claves. La explicación de clases, hilos y puntos de extensión está en

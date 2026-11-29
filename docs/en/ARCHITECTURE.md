@@ -80,13 +80,25 @@ their window metadata without starting a structural traversal of their content.
 | YouTube navigation bar | `pivot_bar` container; bounded cells and a classified Shorts label, with bounded depth. |
 | Reels player | A sufficiently large dedicated container, a context component and at least two associated control groups. |
 | Explore | Selected search tab, main pager and an actionable search control inside it. |
-| Shorts player | A large dedicated container with sufficient controls/context. Label fallback visits only small, bounded controls. |
+| Shorts player | Three specific containers with matching geometry, or a large dedicated container with sufficient controls/context. Label fallback visits only small, bounded controls. |
 | Cards/shelves | Dedicated Reels/Shorts shelf IDs and compatible geometry; post wording does not drive the decision. |
 
 These rules are code heuristics, not structures guaranteed by the other apps. Up to
 180 operations are queried with a 450 ms budget and at most 16 matches per search.
 This is not a hard deadline: an Android call already in progress may take longer
 before the reader can check cancellation or its budget.
+
+YouTube navigation may contain up to two intermediate groups before its cells.
+The reader traverses those groups only within `pivot_bar` and queries labels only
+in tab-sized cells. A small isolated label does not authorize covering an entire
+tab, and two different Shorts regions are ambiguous.
+
+The structural Shorts variant queries `reel_watch_fragment_root`,
+`reel_watch_player` and `reel_recycler` from the root. Queries within a node may
+return no descendants. The video and recycler must have the same large rectangle,
+contained in the fragment, with valid package, window and visibility. This path
+reads no labels; one ID, different geometry, different windows or a small shelf
+cannot confirm a player.
 
 ## Absence, uncertainty and retention
 
@@ -126,6 +138,12 @@ The activity observes this state while visible. Its one-second clock displays th
 age of a check without reading the apps. An active state with a valid check older
 than six seconds is shown as limited protection. Hiding the activity removes its
 observers and clock.
+
+The activity also queries its own package's latest exit through `ProcessExitReader`
+on Android 11 or later. This is a one-off operation on returning to the screen or
+pressing refresh, using a temporary worker shut down in `onStop`. Only category and
+timestamp reach the UI; they are not saved and permissions are not restored. This
+does not explain a still-frozen process or change the protection loop.
 
 Only four preferences are saved. A compatible update preserves their keys. Classes,
 threads and extension points are explained in [DEVELOPMENT.md](DEVELOPMENT.md).

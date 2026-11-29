@@ -162,6 +162,7 @@ class TargetedReader(private val clock: () -> Long) {
             val regions = linkedMapOf<String, MaskRect>()
             var anchor: MaskRect? = null
             var bars = 0
+            var ambiguous = false
             matches(root, "pivot_bar") { bar ->
                 val bounds = rect(bar) ?: return@matches
                 if (bounds.top < rootBounds.top + rootBounds.height * 0.70 ||
@@ -170,15 +171,35 @@ class TargetedReader(private val clock: () -> Long) {
                 }
                 bars++
                 anchor = bounds
-                children(bar, 8) { cell ->
-                    val cellBounds = tabRect(cell) ?: return@children
-                    if (navigationShorts(cell, 0)) regions["shorts_tab"] = cellBounds
+                // La barra puede envolver sus celdas en uno o dos grupos de ancho completo.
+                // Sólo leemos etiquetas al alcanzar una celda del tamaño de una pestaña.
+                // EN: The bar can wrap cells in one or two full-width groups. Labels are only
+                // read after reaching a tab-sized cell.
+                fun visit(node: StructuralNode, depth: Int) {
+                    val nodeBounds = rect(node) ?: return
+                    if (!nodeBounds.inside(bounds)) return
+                    val cell = tabRect(node)?.takeIf {
+                        it.height >= bounds.height * 0.65 && it.width >= bounds.width / 8
+                    }
+                    if (cell != null) {
+                        if (navigationShorts(node, 0)) {
+                            val previous = regions.put("shorts_tab", cell)
+                            if (previous != null && previous != cell) ambiguous = true
+                        }
+                        return
+                    }
+                    if (depth < 2) children(node, 8) { visit(it, depth + 1) }
                 }
+                children(bar, 8) { visit(it, 0) }
             }
-            if (bars > 1) return NavigationObservation(reason = "AMBIGUOUS_NAVIGATION")
+            if (bars > 1 || ambiguous) return NavigationObservation(reason = "AMBIGUOUS_NAVIGATION")
             return NavigationObservation(
-                regions, anchor, true,
-                if (anchor == null) "NO_KNOWN_NAVIGATION" else "KNOWN_NAVIGATION",
+                regions, anchor, anchor == null || regions.isNotEmpty(),
+                when {
+                    anchor == null -> "NO_KNOWN_NAVIGATION"
+                    regions.isEmpty() -> "SHORTS_TAB_UNCONFIRMED"
+                    else -> "KNOWN_NAVIGATION"
+                },
             )
         }
 
@@ -239,6 +260,7 @@ class TargetedReader(private val clock: () -> Long) {
                 }
                 if ((packageName == IG && !settings.instagramReels) || (packageName == YT && !settings.youtubeShorts))
                     return PlayerObservation(verified = true, reason = "DISABLED")
+                if (packageName == YT) youtubePlayerStructure()?.let { return it }
                 val ids = if (packageName == IG) IG_PLAYERS else YT_PLAYERS
                 val kind = if (packageName == IG) "INSTAGRAM_REELS" else "YOUTUBE_SHORTS"
                 val observedPlayers = linkedSetOf<MaskRect>()
@@ -262,6 +284,43 @@ class TargetedReader(private val clock: () -> Long) {
                 }
             } catch (error: RuntimeException) {
                 PlayerObservation(reason = reason(error))
+            }
+        }
+
+        /**
+         * Algunos reproductores no exponen botones como hijos del contenedor de video.
+         * Las búsquedas sobre esos nodos pueden devolver cero descendientes aunque la
+         * raíz encuentre los controles. Consultamos sólo tres IDs desde la raíz y
+         * exigimos igual geometría de video/recycler dentro del fragmento grande.
+         * El rectángulo cubierto es el del reproductor,
+         * sin extenderlo a la barra. Un único ID o un video normal no bastan.
+         *
+         * EN: Some players do not expose buttons as video-container children. Require all
+         * Queries on those nodes may return no descendants even when root queries find
+         * the controls. Query only three IDs from the root and require matching video/
+         * recycler geometry inside a large fragment, all visible in the same window.
+         * Cover the player rectangle without extending it over navigation. One ID or an
+         * ordinary video is insufficient.
+         */
+        private fun youtubePlayerStructure(): PlayerObservation? {
+            val fragments = mutableListOf<MaskRect>()
+            val players = mutableSetOf<MaskRect>()
+            val confirmed = linkedSetOf<MaskRect>()
+            matches(root, "reel_watch_fragment_root") { fragment ->
+                val outer = rect(fragment) ?: return@matches
+                if (outer.width >= rootBounds.width * 0.65 && outer.height >= rootBounds.height * 0.65)
+                    fragments += outer
+            }
+            if (fragments.isEmpty()) return null
+            matches(root, "reel_watch_player") { player -> rect(player)?.let(players::add) }
+            matches(root, "reel_recycler") { recycler ->
+                val bounds = rect(recycler) ?: return@matches
+                if (bounds.width >= rootBounds.width * 0.65 && bounds.height >= rootBounds.height * 0.65 &&
+                    bounds in players && fragments.any { bounds.inside(it) }) confirmed += bounds
+            }
+            if (confirmed.size > 1) return PlayerObservation(kind = "YOUTUBE_SHORTS", reason = "PLAYER_GEOMETRY_AMBIGUOUS")
+            return confirmed.singleOrNull()?.let {
+                PlayerObservation(it, "YOUTUBE_SHORTS", true, "SHORTS_CONTAINER_AND_PLAYER")
             }
         }
 

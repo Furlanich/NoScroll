@@ -53,6 +53,7 @@ Las rutas de esta tabla parten de `app/src/main/java/com/tomas/noscroll/`.
 | `ui/MainActivity.kt` | Ciclo de vida, preferencias y apertura de ajustes | Leer Instagram o YouTube |
 | `ui/NoScrollScreen.kt` | Composición de la pantalla y textos de estado | Guardar configuración directamente |
 | `debug/ServiceLogger.kt` | Diagnóstico DEBUG acotado de estados y contadores | Registrar texto de pantalla |
+| `diagnostics/ProcessExitReader.kt` | Categoría y fecha de la última salida del propio paquete | Leer trazas, otros paquetes, mantener sondeo o persistir historial |
 
 ## Dos hilos, con responsabilidades concretas
 
@@ -150,8 +151,9 @@ junto a sus pruebas sintéticas; **no se compila dentro del APK ni se llama desd
 servicio actual**. Sus resultados no validan automáticamente `TargetedReader`.
 
 Los casos de `accessibility/` cubren piezas del motor actual: planificación, entrada,
-geometría, lectura y cancelación. Son escenarios sintéticos existentes. La reescritura
-no añade casos ni ejecuta la batería de pruebas.
+geometría, lectura y cancelación. Son escenarios sintéticos. Las reglas de YouTube incluyen grupos intermedios de
+barra y contenedores con geometría coincidente, con casos negativos de privacidad,
+tamaño y ventana. Añadir o ejecutar pruebas requiere autorización de la tarea.
 
 ## Preparar el entorno y compilar
 
@@ -174,6 +176,12 @@ a `local.properties`, excluido de Git. Una compilación correcta no demuestra qu
 cubiertas funcionen en una versión concreta de Instagram o HyperOS.
 
 ## Diagnóstico responsable y publicación
+
+`diagnostics/ProcessExitReader` consulta una sola salida del propio paquete mediante
+`ActivityManager`. `MainActivity` la ejecuta fuera del hilo de interfaz y descarta el
+resultado si cambió la revisión o terminó su visibilidad. El ejecutor se cierra en
+`onStop`; no forma parte del monitor ni añade trabajo periódico. Sólo se exponen
+categoría y fecha, también en beta/release. No leer `description`, trazas ni otros paquetes.
 
 `ServiceLogger` sólo genera historial y `logcat` en DEBUG. El `dump()` del servicio
 todavía expone metadatos operativos también en release; su reducción sigue pendiente.

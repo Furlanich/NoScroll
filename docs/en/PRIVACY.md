@@ -52,6 +52,16 @@ export.
 
 ## DEBUG and release differences
 
+Since beta 1.3.1-beta.2, the screen queries its own package's latest exit reason
+through `ApplicationExitInfo` on Android 11 or later. It reads only category and
+timestamp. Queries run off the UI thread when returning to the screen or pressing
+**Actualizar diagnóstico** (“Refresh diagnostics”); there is no periodic polling.
+When the activity is hidden, pending work is cancelled and late results are discarded.
+
+This panel is also available without DEBUG. Android owns the record; NoScroll does
+not persist, export or transmit it. This diagnostic reads no free-form descriptions,
+traces, other apps' logs or screen content. It adds no permissions.
+
 `ServiceLogger` operates only in DEBUG: it retains up to 40 entries in memory and
 writes the app's metadata to `logcat`, with repeated-message throttling. The on-demand
 navigation diagnostic is also gated by DEBUG.

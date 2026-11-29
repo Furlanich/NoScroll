@@ -20,6 +20,15 @@ android {
     }
     buildTypes {
         release { isMinifyEnabled = false }
+        // ES: Beta para compartir: configuración release y firma local de desarrollo.
+        // EN: Shareable beta: release configuration with the local development signing key.
+        create("beta") {
+            initWith(getByName("release"))
+            versionNameSuffix = "-beta.3"
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }

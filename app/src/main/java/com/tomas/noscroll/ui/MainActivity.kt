@@ -20,7 +20,12 @@ import androidx.compose.runtime.*
 import com.tomas.noscroll.accessibility.NoScrollAccessibilityService
 import com.tomas.noscroll.accessibility.ServiceHealth
 import com.tomas.noscroll.accessibility.ServiceStatus
+import com.tomas.noscroll.diagnostics.ProcessExitReader
+import com.tomas.noscroll.diagnostics.ProcessExitStatus
 import com.tomas.noscroll.preferences.BlockPreferences
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 
 /**
  * Une preferencias, estado del servicio y ciclo de vida de la pantalla.
@@ -34,6 +39,10 @@ class MainActivity : ComponentActivity() {
     private var serviceEnabled by mutableStateOf(false)
     private var options by mutableStateOf(BlockingOptions())
     private var health by mutableStateOf(ServiceStatus())
+    private var processExit by mutableStateOf(ProcessExitStatus())
+    private var diagnosticExecutor: ExecutorService? = null
+    private var diagnosticTask: Future<*>? = null
+    private var diagnosticRevision = 0
     private var now by mutableLongStateOf(SystemClock.elapsedRealtime())
     private val handler = Handler(Looper.getMainLooper())
     private var observingHealth = false
@@ -64,6 +73,7 @@ class MainActivity : ComponentActivity() {
                 serviceEnabled = serviceEnabled,
                 options = options,
                 health = health,
+                processExit = processExit,
                 now = now,
                 showAutostart = Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco"),
                 onOptionsChanged = ::saveOptions,
@@ -72,13 +82,14 @@ class MainActivity : ComponentActivity() {
                 },
                 onOpenApplicationSettings = ::openApplicationSettings,
                 onOpenAutostartSettings = ::openAutostartSettings,
+                onRefreshDiagnostics = ::refreshDiagnostics,
             )
         }
     }
 
     override fun onResume() {
         super.onResume()
-        refreshAccessibilityState()
+        refreshDiagnostics()
         options = BlockingOptions(
             instagramReels = preferences.instagramReels,
             instagramExplore = preferences.instagramExplore,
@@ -90,11 +101,17 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         observingHealth = true
+        diagnosticExecutor = Executors.newSingleThreadExecutor()
         ServiceHealth.observe(healthListener)
     }
 
     override fun onStop() {
         observingHealth = false
+        diagnosticRevision++
+        diagnosticTask?.cancel(true)
+        diagnosticTask = null
+        diagnosticExecutor?.shutdownNow()
+        diagnosticExecutor = null
         ServiceHealth.remove(healthListener)
         handler.removeCallbacks(tick)
         super.onStop()
@@ -129,6 +146,28 @@ class MainActivity : ComponentActivity() {
         ).orEmpty()
         serviceEnabled = listedAsEnabled || configuredServices.split(':').any {
             ComponentName.unflattenFromString(it) == expected
+        }
+    }
+
+    /**
+     * Sin temporizador: consultar al volver a la pantalla o por una acción del usuario.
+     * Una llamada del sistema puede terminar tras onStop; su resultado ya no se aplica.
+     *
+     * EN: No timer: query when returning to the screen or following a user action.
+     * A system call may finish after onStop; its result is no longer applied.
+     */
+    private fun refreshDiagnostics() {
+        refreshAccessibilityState()
+        val executor = diagnosticExecutor ?: return
+        val revision = ++diagnosticRevision
+        diagnosticTask?.cancel(true)
+        processExit = ProcessExitStatus()
+        val reader = ProcessExitReader(applicationContext)
+        diagnosticTask = executor.submit {
+            val result = reader.read()
+            handler.post {
+                if (observingHealth && diagnosticRevision == revision) processExit = result
+            }
         }
     }
 

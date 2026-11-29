@@ -34,6 +34,7 @@ El mecanismo es Accesibilidad con `isAccessibilityTool=false` y
 | Agrupación y respaldo | `InspectionLoop` |
 | Reintentos de Atrás | `BlockAttempts`, `BlockCooldown`, `ActionTicket`, `requestBack` |
 | Estado mostrado al usuario | `ServiceHealth`, `NoScrollScreen`, `MainActivity` |
+| Motivo de salida del propio proceso | `diagnostics/ProcessExitReader`, `MainActivity`, `NoScrollScreen` |
 | Preferencias | `BlockPreferences` y `BlockingOptions` |
 
 Los archivos Kotlin de producción están en `app/src/main/java/com/tomas/noscroll/`.
@@ -105,6 +106,14 @@ emulador, caché de dependencias ni permisos de publicación. Usar SDK 36; el wr
 fija las versiones de herramientas. Consultar el build antes de sugerir actualizaciones.
 
 ## Qué no está demostrado ni resuelto
+
+Para desactivaciones del permiso y pérdida de conexión, leer
+[ACCESIBILIDAD.md](ACCESIBILIDAD.md). Distinguir detención forzada, fallo y
+congelamiento. La beta 1.3.1-beta.3 consulta la categoría y fecha de la última salida
+del propio paquete al volver a la actividad o por acción manual, sin persistirlas.
+No tiene sondeo periódico ni lee descripciones o trazas. `onStop` cancela el trabajo
+pendiente y su revisión descarta resultados atrasados. No atribuir un incidente al
+fabricante sin evidencia ni confundir este diagnóstico con una recuperación del permiso.
 
 La reescritura mejora organización y explicación; no acredita estabilidad física,
 reconexión autónoma de HyperOS en batería recomendada ni un consumo concreto. Un

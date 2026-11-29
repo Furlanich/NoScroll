@@ -1,5 +1,6 @@
 package com.tomas.noscroll.ui
 
+import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -13,6 +14,12 @@ import androidx.compose.ui.unit.dp
 import com.tomas.noscroll.accessibility.CapabilityStatus
 import com.tomas.noscroll.accessibility.ProtectionPhase
 import com.tomas.noscroll.accessibility.ServiceStatus
+import com.tomas.noscroll.BuildConfig
+import com.tomas.noscroll.diagnostics.ExitRecordState
+import com.tomas.noscroll.diagnostics.ProcessExitReason
+import com.tomas.noscroll.diagnostics.ProcessExitStatus
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * Valores de la pantalla; sólo MainActivity los guarda en preferencias.
@@ -45,12 +52,14 @@ internal fun NoScrollScreen(
     serviceEnabled: Boolean,
     options: BlockingOptions,
     health: ServiceStatus,
+    processExit: ProcessExitStatus,
     now: Long,
     showAutostart: Boolean,
     onOptionsChanged: (BlockingOptions) -> Unit,
     onOpenAccessibility: () -> Unit,
     onOpenApplicationSettings: () -> Unit,
     onOpenAutostartSettings: () -> Unit,
+    onRefreshDiagnostics: () -> Unit,
 ) {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
@@ -58,6 +67,7 @@ internal fun NoScrollScreen(
                 .verticalScroll(rememberScrollState()).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text("NoScroll", style = MaterialTheme.typography.headlineLarge)
+                Text("Versión ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider()
                 ProtectionSummary(serviceEnabled, options, health, now)
                 OutlinedButton(onClick = onOpenAccessibility) {
@@ -93,8 +103,58 @@ internal fun NoScrollScreen(
                     "separado y tampoco garantiza que el sistema mantenga la protección. " +
                     "NoScroll no puede confirmar esos ajustes del fabricante desde esta pantalla.",
                     style = MaterialTheme.typography.bodySmall)
+                HorizontalDivider()
+                ProcessExitSummary(processExit, onRefreshDiagnostics)
             }
         }
+    }
+}
+
+/**
+ * Explica el último registro de Android sin confundir su motivo con el autor del cierre.
+ * EN: Explains Android's latest record without mistaking its reason for who caused the exit.
+ */
+@Composable
+private fun ProcessExitSummary(status: ProcessExitStatus, onRefresh: () -> Unit) {
+    Text("Última salida de NoScroll", style = MaterialTheme.typography.titleMedium)
+    Text(when (status.state) {
+        ExitRecordState.CHECKING -> "Consultando el registro de Android…"
+        ExitRecordState.UNSUPPORTED -> "Android anterior a 11: este diagnóstico no está disponible."
+        ExitRecordState.UNAVAILABLE -> "No se pudo consultar el motivo. Causa desconocida."
+        ExitRecordState.NO_RECORDS -> "Android no devolvió registros. Esto no demuestra que no haya habido fallos."
+        ExitRecordState.AVAILABLE -> when (status.reason) {
+            ProcessExitReason.UNKNOWN -> "Motivo desconocido."
+            ProcessExitReason.SELF_EXIT -> "El proceso solicitó su propia salida."
+            ProcessExitReason.SIGNAL -> "Proceso terminado mediante una señal."
+            ProcessExitReason.LOW_MEMORY -> "Proceso terminado por poca memoria."
+            ProcessExitReason.JAVA_CRASH -> "Cierre por una excepción no controlada."
+            ProcessExitReason.NATIVE_CRASH -> "Cierre por un fallo de código nativo."
+            ProcessExitReason.ANR -> "La aplicación dejó de responder (ANR)."
+            ProcessExitReason.INITIALIZATION_FAILURE -> "Fallo al iniciar el proceso."
+            ProcessExitReason.PERMISSION_CHANGE -> "Proceso terminado por cambio de permisos; no indica cuál."
+            ProcessExitReason.EXCESSIVE_RESOURCES -> "Proceso terminado por uso excesivo de recursos."
+            ProcessExitReason.STOP_REQUESTED -> if (Build.VERSION.SDK_INT < 34)
+                "Solicitud de detención o actualización; no identifica quién la ordenó."
+                else "Solicitud de detención; no identifica quién la ordenó."
+            ProcessExitReason.USER_STOPPED -> "Proceso terminado al detener el usuario de Android."
+            ProcessExitReason.DEPENDENCY_DIED -> "Proceso terminado al perder una dependencia."
+            ProcessExitReason.OTHER -> "Android informó otro motivo de salida."
+            ProcessExitReason.FREEZER -> "Proceso terminado por el mecanismo de congelación; no significa que siga congelado."
+            ProcessExitReason.PACKAGE_CHANGED -> "Proceso terminado por cambio de estado de la aplicación."
+            ProcessExitReason.PACKAGE_UPDATED -> "Proceso terminado por una actualización."
+        }
+    })
+    if (status.state == ExitRecordState.AVAILABLE) {
+        Text(status.recordedAt?.let {
+            "Fecha del registro: ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(it))}"
+        } ?: "Android no informó la fecha del registro.", style = MaterialTheme.typography.bodySmall)
+    }
+    Text("Consulta sólo NoScroll al abrir esta pantalla o actualizar el diagnóstico. " +
+        "No guarda un historial ni lee otras apps. El registro puede ser anterior a esta versión " +
+        "y no identifica quién desactivó Accesibilidad ni un proceso que siga congelado.",
+        style = MaterialTheme.typography.bodySmall)
+    OutlinedButton(onClick = onRefresh, enabled = status.state != ExitRecordState.CHECKING) {
+        Text("Actualizar diagnóstico")
     }
 }
 

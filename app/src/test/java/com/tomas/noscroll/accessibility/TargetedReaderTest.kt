@@ -194,6 +194,46 @@ class TargetedReaderTest {
         assertEquals(0, root.childReads)
     }
 
+    @Test fun youtubeNavigationFindsCellsInsideTwoWideWrappersWithoutReadingWrapperLabels() {
+        val root = node(pkg = YT)
+        val barBounds = MaskRect(0, 1800, 1080, 1920)
+        val cell = node(pkg = YT, bounds = MaskRect(216, 1800, 432, 1920)).apply {
+            permitLabel = true; token = ControlToken.SHORTS
+        }
+        val inner = node(pkg = YT, bounds = barBounds).apply { nodes += cell }
+        val outer = node(pkg = YT, bounds = barBounds).apply { nodes += inner }
+        root.nodes += node("pivot_bar", YT, barBounds).apply { nodes += outer }
+        root.nodes += node("unrelated_caption", YT).apply { token = ControlToken.SHORTS }
+        val result = reader.read(root, enabled)
+        assertEquals(cell.bounds, result.navigation.regions["shorts_tab"])
+        assertEquals(1, root.totalLabels())
+        assertEquals(0, root.childReads)
+    }
+
+    @Test fun youtubeNavigationDoesNotUseTinyTextBoundsAsAnEntireTab() {
+        val root = node(pkg = YT)
+        root.nodes += node("pivot_bar", YT, MaskRect(0, 1800, 1080, 1920)).apply {
+            nodes += node("text", YT, MaskRect(260, 1860, 330, 1890)).apply { token = ControlToken.SHORTS }
+        }
+        val result = reader.read(root, enabled)
+        assertTrue(result.navigation.regions.isEmpty())
+        assertFalse(result.navigation.verified)
+        assertEquals(0, root.totalLabels())
+    }
+
+    @Test fun youtubeNavigationRejectsTwoDifferentShortsCells() {
+        val root = node(pkg = YT)
+        root.nodes += node("pivot_bar", YT, MaskRect(0, 1800, 1080, 1920)).apply {
+            for (left in listOf(0, 216)) nodes += node(pkg = YT,
+                bounds = MaskRect(left, 1800, left + 216, 1920)).apply {
+                permitLabel = true; token = ControlToken.SHORTS
+            }
+        }
+        val result = reader.read(root, enabled)
+        assertFalse(result.navigation.verified)
+        assertTrue(result.navigation.regions.isEmpty())
+    }
+
     @Test fun youtubePlayerUsesIdsWithoutReadingLabelsWhenEvidenceSuffices() {
         val player = node("reel_recycler", YT).apply { nodes += listOf(
             node("reel_player_shorts_logo", YT), node("like_button", YT), node("reel_share_button", YT)) }
@@ -203,6 +243,65 @@ class TargetedReaderTest {
         assertEquals("YOUTUBE_SHORTS", result.player.kind)
         assertEquals(0, root.totalLabels())
         assertEquals(0, player.childReads)
+    }
+
+    @Test fun youtubePlayerCanUseCombinedSpecificContainersWithoutReadingText() {
+        val root = node(pkg = YT)
+        val viewport = MaskRect(0, 100, 1080, 1780)
+        root.nodes += node("reel_watch_fragment_root", YT).apply {
+            nodes += node("reel_recycler", YT, viewport)
+            nodes += node("reel_watch_player", YT, viewport)
+        }
+        val result = reader.read(root, enabled)
+        assertTrue(result.player.verified)
+        assertEquals("YOUTUBE_SHORTS", result.player.kind)
+        assertEquals(viewport, result.player.rect)
+        assertEquals(0, root.totalLabels())
+        assertEquals(0, root.childReads)
+    }
+
+    @Test fun youtubeContainerContextRequiresMatchingPlayerGeometry() {
+        val root = node(pkg = YT)
+        root.nodes += node("reel_watch_fragment_root", YT).apply {
+            nodes += node("reel_recycler", YT, MaskRect(0, 100, 1080, 1780))
+        }
+        root.nodes += node("reel_watch_player", YT, MaskRect(0, 200, 1080, 1880))
+        assertFalse(reader.read(root, enabled).player.verified)
+        assertEquals(0, root.totalLabels())
+    }
+
+    @Test fun youtubePlayerCanConfirmFlatAccessibilityContainers() {
+        val root = node(pkg = YT)
+        val viewport = MaskRect(0, 100, 1080, 1780)
+        root.nodes += node("reel_watch_fragment_root", YT)
+        root.nodes += node("reel_recycler", YT, viewport)
+        root.nodes += node("reel_watch_player", YT, viewport)
+        val result = reader.read(root, enabled)
+        assertTrue(result.player.verified)
+        assertEquals(viewport, result.player.rect)
+        assertEquals(0, root.totalLabels())
+        assertEquals(0, root.childReads)
+    }
+
+    @Test fun youtubePlayerRejectsContainerFromAnotherWindow() {
+        val root = node(pkg = YT)
+        val viewport = MaskRect(0, 100, 1080, 1780)
+        root.nodes += node("reel_watch_fragment_root", YT)
+        root.nodes += node("reel_recycler", YT, viewport)
+        root.nodes += node("reel_watch_player", YT, viewport).apply { windowId = 2 }
+        assertFalse(reader.read(root, enabled).player.verified)
+        assertEquals(0, root.totalLabels())
+    }
+
+    @Test fun youtubeSmallShelfWithContainerIdsIsNotAFullPlayer() {
+        val root = node(pkg = YT)
+        val shelf = MaskRect(0, 100, 1080, 500)
+        root.nodes += node("reel_watch_fragment_root", YT, shelf).apply {
+            nodes += node("reel_recycler", YT, shelf)
+            nodes += node("reel_watch_player", YT, shelf)
+        }
+        assertNull(reader.read(root, enabled).player.rect)
+        assertEquals(0, root.totalLabels())
     }
 
     @Test fun youtubeDescriptionFallbackReadsOnlyPlayerRailButtons() {
